@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultConfig } from '../config/preset';
 import { sampleQuestions } from '../data/questions';
-import { blankQuestion, nextQuestionId, parseQuestionImport, validateQuestion } from './questions';
+import { blankQuestion, nextQuestionId, parseQuestionImport, renameQuestion, trueFalseOptions, validateQuestion } from './questions';
 
 describe('question validation', () => {
   it('accepts every sample question', () => {
@@ -14,6 +14,25 @@ describe('question validation', () => {
     expect(fields).toContain('title');
     expect(fields).toContain('question');
     expect(fields).toContain('correctOptionIds');
+  });
+
+  it('rejects more than one correct answer (the UI is single-select)', () => {
+    const q = sampleQuestions[0];
+    const multi = { ...q, correctOptionIds: [q.options[0].id, q.options[1].id] };
+    expect(validateQuestion(multi, defaultConfig).some((i) => i.field === 'correctOptionIds')).toBe(true);
+    const { rows } = parseQuestionImport(JSON.stringify([multi]), defaultConfig, []);
+    expect(rows[0].issues.length).toBeGreaterThan(0);
+  });
+
+  it('renaming a new question keeps option ids and the correct answer in sync', () => {
+    const q = { ...blankQuestion('q-100', defaultConfig), title: 'T', question: 'Q' };
+    const filled = { ...q, options: q.options.map((o, i) => ({ ...o, text: `opt ${i}` })), correctOptionIds: ['q-100-o3'] };
+    const renamed = renameQuestion(filled, 'q-200');
+    expect(renamed.options.map((o) => o.id)).toEqual(['q-200-o1', 'q-200-o2', 'q-200-o3', 'q-200-o4']);
+    expect(renamed.correctOptionIds).toEqual(['q-200-o3']);
+    expect(validateQuestion(renamed, defaultConfig)).toEqual([]);
+    const tf = renameQuestion({ ...filled, type: 'true-false', options: trueFalseOptions('q-100'), correctOptionIds: ['q-100-true'] }, 'q-x');
+    expect(tf.correctOptionIds).toEqual(['q-x-true']);
   });
 
   it('rejects unknown categories', () => {

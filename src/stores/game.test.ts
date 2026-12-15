@@ -110,6 +110,31 @@ describe('turn flow', () => {
     expect(useGame.getState().accept(true, 1_000)).toBe(false);
   });
 
+  it('pausing at the deadline ends the turn instead of freezing at 0', () => {
+    startTurn(0);
+    useGame.getState().pause(60_000);
+    expect(useGame.getState().turn.phase).toBe('summary');
+    expect(useGame.getState().turn.endReason).toBe('time');
+  });
+
+  it('resuming a checkpoint with no time left ends the turn', () => {
+    startTurn(0);
+    useGame.getState().pause(10_000);
+    const t = useGame.getState().turn;
+    useGame.setState({ turn: { ...t, clock: { deadline: null, remainingAtPause: 0 } } });
+    useGame.getState().resume(20_000);
+    expect(useGame.getState().turn.phase).toBe('summary');
+  });
+
+  it('refuses swipes while paused so the card can spring back', () => {
+    startTurn(0);
+    useGame.getState().pause(1_000);
+    expect(useGame.getState().skip(1_100)).toBe(false);
+    expect(useGame.getState().accept(false, 1_100)).toBe(false);
+    expect(useGame.getState().turn.cursor).toBe(0);
+    expect(useGame.getState().events).toHaveLength(0);
+  });
+
   it('pauses and resumes the clock', () => {
     startTurn(0);
     useGame.getState().pause(10_000);

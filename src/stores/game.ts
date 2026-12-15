@@ -372,12 +372,16 @@ export const useGame = create<GameState>()(
         pause: (now = Date.now()) => {
           const { turn } = get();
           if (!isActivePhase(turn.phase)) return;
+          // Pausing at (or after) the deadline must end the turn, not freeze a 0-second clock.
+          if (isExpired(turn.clock, now)) return endTurn('time');
           go('paused', { resumePhase: turn.phase, clock: pauseClock(turn.clock, now) });
         },
 
         resume: (now = Date.now()) => {
           const { turn } = get();
           if (turn.phase !== 'paused' || !turn.resumePhase) return;
+          // A checkpoint with no time left (e.g. saved by an older version) ends the turn.
+          if ((turn.clock.remainingAtPause ?? 0) <= 0) return endTurn('time');
           go(turn.resumePhase, { resumePhase: null, clock: resumeClock(turn.clock, now) });
         },
 

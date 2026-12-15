@@ -20,13 +20,16 @@ interface DeckProps {
   allowUp: boolean;
   enterFrom: 'left' | null;
   priorityArmed?: boolean;
-  onCommit: (dir: SwipeDir) => void;
+  /** Returns false when the store refuses the action; the card then springs back. */
+  onCommit: (dir: SwipeDir) => boolean;
   onDragDir: (dir: SwipeDir | null) => void;
+  /** True while the top card is being dragged or is flying out. */
+  onActiveChange: (active: boolean) => void;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.2, 0.8, 0.2, 1];
 
-export function SwipeDeck({ ref, cards, config, interactive, allowUp, enterFrom, onCommit, onDragDir }: DeckProps) {
+export function SwipeDeck({ ref, cards, config, interactive, allowUp, enterFrom, onCommit, onDragDir, onActiveChange }: DeckProps) {
   const top = useRef<DeckHandle>(null);
   useImperativeHandle(ref, () => ({ fling: (dir) => top.current?.fling(dir) }), []);
   const categories = config.categories;
@@ -57,6 +60,7 @@ export function SwipeDeck({ ref, cards, config, interactive, allowUp, enterFrom,
                   enterFrom={enterFrom}
                   onCommit={onCommit}
                   onDragDir={onDragDir}
+                  onActiveChange={onActiveChange}
                 />
               ) : (
                 <CardBack title={config.title} />
@@ -95,8 +99,9 @@ interface CardProps {
   interactive: boolean;
   allowUp: boolean;
   enterFrom: 'left' | null;
-  onCommit: (dir: SwipeDir) => void;
+  onCommit: (dir: SwipeDir) => boolean;
   onDragDir: (dir: SwipeDir | null) => void;
+  onActiveChange: (active: boolean) => void;
 }
 
 interface Sample {
@@ -107,7 +112,7 @@ interface Sample {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-function SwipeCard({ ref, question, category, config, interactive, allowUp, enterFrom, onCommit, onDragDir }: CardProps) {
+function SwipeCard({ ref, question, category, config, interactive, allowUp, enterFrom, onCommit, onDragDir, onActiveChange }: CardProps) {
   const reduce = useReducedMotion();
   const { swipe, labels } = config;
   const el = useRef<HTMLDivElement>(null);
@@ -138,7 +143,9 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
 
   const springBack = () => {
     animate(x, 0, { type: 'spring', stiffness: 520, damping: 26 });
-    animate(y, 0, { type: 'spring', stiffness: 520, damping: 26 });
+    animate(y, 0, { type: 'spring', stiffness: 520, damping: 26 }).then(() => {
+      if (!drag.current && !busy.current) onActiveChange(false);
+    });
     onDragDir(null);
   };
 
@@ -152,9 +159,15 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
     const duration = reduce ? 0.18 : swipe.flyOutMs / 1000;
     const opts = { duration, ease: EASE_OUT };
     onDragDir(dir);
+    onActiveChange(true);
     const done = () => {
       onDragDir(null);
-      onCommit(dir);
+      // The store can refuse the action (e.g. paused or time ran out mid-flight): bring the card back.
+      if (onCommit(dir)) return;
+      busy.current = false;
+      x.stop();
+      y.stop();
+      springBack();
     };
     if (dir === 'up') {
       animate(x, x.get() * 0.5, opts);
@@ -195,6 +208,7 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
     e.currentTarget.setPointerCapture(e.pointerId);
     x.stop();
     y.stop();
+    onActiveChange(true);
     drag.current = {
       id: e.pointerId,
       sx: e.clientX - x.get(),

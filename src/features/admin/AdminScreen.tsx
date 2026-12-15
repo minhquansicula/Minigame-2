@@ -278,7 +278,7 @@ export function AdminScreen() {
                   <span aria-hidden="true" className="hidden size-14 shrink-0 overflow-hidden rounded-xl border-2 border-ink sm:block" style={{ background: c?.gradient[1] }}>
                     {photo ? <img src={photo} alt="" width={56} height={56} loading="lazy" className="size-full object-cover" /> : null}
                   </span>
-                  <button type="button" onClick={() => setEditing({ q: x, isNew: false })} className="min-w-0 flex-1 basis-[calc(100%-48px)] rounded-xl py-1 text-left sm:basis-auto">
+                  <button type="button" disabled={locked} onClick={() => setEditing({ q: x, isNew: false })} className="min-w-0 flex-1 disabled:cursor-default basis-[calc(100%-48px)] rounded-xl py-1 text-left sm:basis-auto">
                     <span className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate font-display text-lg font-extrabold">{x.title || '(chưa có tiêu đề)'}</span>
                       {bad ? <span className="rounded-full border-2 border-ink bg-nope px-2 text-[11px] font-bold text-[#1d1433]">Có lỗi</span> : null}
@@ -305,7 +305,7 @@ export function AdminScreen() {
                       />
                       <span className="hidden md:inline">{x.enabled ? 'Bật' : 'Tắt'}</span>
                     </label>
-                    <IconBtn icon="edit" label="Sửa" onClick={() => setEditing({ q: x, isNew: false })} />
+                    <IconBtn icon="edit" label="Sửa" disabled={locked} onClick={() => setEditing({ q: x, isNew: false })} />
                     <IconBtn icon="copy" label="Nhân bản" disabled={locked} onClick={() => duplicate(x)} />
                     <IconBtn icon="trash" label="Xoá" disabled={locked} danger onClick={() => remove([x.id])} />
                   </div>

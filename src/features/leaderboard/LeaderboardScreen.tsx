@@ -69,7 +69,7 @@ export function LeaderboardScreen({ period }: { period: Period }) {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-like opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex size-2 rounded-full bg-like" />
             </span>
-            {feed.updatedAt ? `Cập nhật lúc ${timeFmt.format(feed.updatedAt)}` : 'Đang kết nối…'}
+            {feed.updatedAt ? `Cập nhật lúc ${timeFmt.format(feed.updatedAt)}` : 'Đang tải…'}
           </span>
         }
       />

@@ -29,6 +29,8 @@ export function validateQuestion(q: Question, config: Pick<GameConfig, 'categori
 
   const correct = Array.isArray(q.correctOptionIds) ? q.correctOptionIds : [];
   need('correctOptionIds', correct.length >= 1, 'Chưa chọn đáp án đúng.');
+  // The answer UI is single-select, so a question with several correct ids could never be answered correctly.
+  need('correctOptionIds', correct.length <= 1, 'Mỗi câu chỉ được có đúng 1 đáp án đúng.');
   need('correctOptionIds', correct.every((id) => ids.includes(id)), 'Đáp án đúng không khớp phương án nào.');
   return issues;
 }
@@ -125,6 +127,18 @@ export function blankQuestion(id: string, config: Pick<GameConfig, 'categories' 
     explanation: '',
     tags: [],
     enabled: true,
+  };
+}
+
+/** Changes a new question's id and keeps option ids (and the correct answer) derived from it in sync. */
+export function renameQuestion(q: Question, nextId: string): Question {
+  const prefix = `${q.id}-`;
+  const map = new Map(q.options.map((o) => [o.id, o.id.startsWith(prefix) ? `${nextId}-${o.id.slice(prefix.length)}` : o.id]));
+  return {
+    ...q,
+    id: nextId,
+    options: q.options.map((o) => ({ ...o, id: map.get(o.id) ?? o.id })),
+    correctOptionIds: q.correctOptionIds.map((id) => map.get(id) ?? id),
   };
 }
 

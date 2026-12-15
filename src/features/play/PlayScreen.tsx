@@ -89,14 +89,32 @@ export function PlayScreen() {
   const canUndo = Boolean(undoLeft && undoLeft > 0 && turn.lastSkipCursor !== null && turn.lastSkipCursor === turn.cursor - 1);
   const canPriority = Boolean(priorityLeft && priorityLeft > 0);
 
+  // True while a card is being dragged or flying out; undo is locked meanwhile so it can't
+  // restore a different card than the one on screen.
+  const gesture = useRef(false);
+  const [gestureActive, setGestureActive] = useState(false);
+  const onActiveChange = useCallback((active: boolean) => {
+    gesture.current = active;
+    setGestureActive(active);
+  }, []);
+
   const onCommit = useCallback((dir: SwipeDir) => {
     setEnterFrom(null);
     const g = useGame.getState();
-    if (dir === 'left') g.skip();
-    else g.accept(dir === 'up');
-  }, []);
+    const ok = dir === 'left' ? g.skip() : g.accept(dir === 'up');
+    // On success the card unmounts, so clear the gesture flag here; on failure it springs back.
+    if (ok) onActiveChange(false);
+    return ok;
+  }, [onActiveChange]);
+
+  // If the turn ends (or the question opens) while a card is mid-flight, the card unmounts
+  // without reporting back; clear the flag so undo is not locked forever.
+  useEffect(() => {
+    if (turn.phase !== 'preview' && turn.phase !== 'paused') onActiveChange(false);
+  }, [turn.phase, onActiveChange]);
 
   const onUndo = useCallback(() => {
+    if (gesture.current) return;
     if (useGame.getState().undoSkip()) setEnterFrom('left');
   }, []);
 
@@ -308,6 +326,7 @@ export function PlayScreen() {
                   enterFrom={enterFrom}
                   onCommit={onCommit}
                   onDragDir={setDragDir}
+                  onActiveChange={onActiveChange}
                 />
               )}
               <FeedbackBanner />
@@ -320,7 +339,7 @@ export function PlayScreen() {
                 labels={config.labels}
                 undoLeft={undoLeft}
                 priorityLeft={priorityLeft}
-                canUndo={canUndo}
+                canUndo={canUndo && !gestureActive}
                 canPriority={canPriority}
                 onSkip={() => deck.current?.fling('left')}
                 onAccept={() => deck.current?.fling('right')}

@@ -3,7 +3,7 @@ import { CategoryArt } from '../../components/CategoryArt';
 import { Icon } from '../../components/Icon';
 import { catSrc } from '../../data/cats';
 import { optionLabel } from '../../engine/deck';
-import { trueFalseOptions, validateQuestion } from '../../engine/questions';
+import { renameQuestion, trueFalseOptions, validateQuestion } from '../../engine/questions';
 import type { GameConfig, Question } from '../../types';
 
 interface EditorProps {
@@ -289,7 +289,7 @@ export function QuestionEditor({ initial, isNew, config, takenIds, onSave, onClo
                   readOnly={!isNew}
                   spellCheck={false}
                   autoComplete="off"
-                  onChange={(e) => set('id', e.target.value.trim())}
+                  onChange={(e) => setQ(renameQuestion(q, e.target.value.trim()))}
                   className={`${field} ${isNew ? '' : 'opacity-60'}`}
                 />
                 <FieldError text={errorFor('id')} />

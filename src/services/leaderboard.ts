@@ -58,9 +58,7 @@ export function useLeaderboard(period: Period): LeaderboardFeed {
       if (!opts.silent) setState((s) => ({ ...s, status: s.standings ? s.status : 'loading', error: null }));
       try {
         await delay(opts.latency ?? 0);
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          throw new Error('offline');
-        }
+        // Data lives in this browser, so there is no network dependency (works fully offline).
         const { config, events: ev } = useGame.getState();
         const standings = standingsFor(config, ev, period, Date.now());
         if (id !== request.current) return;
@@ -71,15 +69,12 @@ export function useLeaderboard(period: Period): LeaderboardFeed {
         }
         prevRanks.current = new Map(standings.map((s) => [s.teamId, s.rank]));
         setState({ status: 'ready', standings, error: null, updatedAt: Date.now(), changed });
-      } catch (err) {
+      } catch {
         if (id !== request.current) return;
-        const offline = err instanceof Error && err.message === 'offline';
         setState((s) => ({
           ...s,
           status: 'error',
-          error: offline
-            ? 'Mất kết nối mạng nên chưa cập nhật được. Dữ liệu bên dưới là lần cập nhật gần nhất.'
-            : 'Không tải được bảng xếp hạng. Kiểm tra kết nối rồi thử lại.',
+          error: 'Không tính được bảng xếp hạng từ dữ liệu đã lưu. Bấm Thử lại; điểm đã lưu không bị mất.',
         }));
       }
     },
@@ -103,21 +98,15 @@ export function useLeaderboard(period: Period): LeaderboardFeed {
     void load({ silent: true });
   }, [events, load]);
 
-  // Near-real-time polling; demo mode also simulates other teams playing.
+  // Demo mode only: simulate other teams playing. Real scores refresh through the events effect above.
+  const simulate = useGame((s) => s.config.leaderboard.simulateOtherTeams);
   useEffect(() => {
+    if (!simulate) return;
     const t = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      if (navigator.onLine === false) return void load({ silent: true });
-      // Adding events triggers the silent refresh above.
-      useGame.getState().simulateLive();
+      if (document.visibilityState === 'visible') useGame.getState().simulateLive();
     }, pollMs);
-    const online = () => void load({ silent: true });
-    window.addEventListener('online', online);
-    return () => {
-      window.clearInterval(t);
-      window.removeEventListener('online', online);
-    };
-  }, [pollMs, load]);
+    return () => window.clearInterval(t);
+  }, [pollMs, simulate]);
 
   const retry = useCallback(() => void load({ latency: 300 }), [load]);
   return { ...state, retry };
