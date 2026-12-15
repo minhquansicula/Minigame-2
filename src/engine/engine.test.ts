@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { defaultConfig } from '../config/preset';
 import { sampleQuestions } from '../data/questions';
 import type { GameConfig, ScoreEvent } from '../types';
@@ -6,7 +6,7 @@ import { buildDeck, orderOptions } from './deck';
 import { canTransition } from './machine';
 import { attachPrevRanks, computeStandings, gapToNext, rankTrend } from './ranking';
 import { isAnswerCorrect, scoreAnswer } from './scoring';
-import { dailySeries, memberContributions, streakDays, DAY_MS } from './stats';
+import { dailySeries, streakDays, DAY_MS } from './stats';
 import { addTime, isExpired, pauseClock, remainingMs, resumeClock, startClock } from './timer';
 
 const q = sampleQuestions[0];
@@ -81,10 +81,9 @@ describe('state machine', () => {
   });
 });
 
-const ev = (teamId: string, points: number, at: number, memberId = 'x'): ScoreEvent => ({
+const ev = (teamId: string, points: number, at: number): ScoreEvent => ({
   id: `${teamId}-${at}`,
   teamId,
-  memberId,
   action: 'correct',
   points,
   at,
@@ -96,20 +95,20 @@ describe('ranking', () => {
   const [a, b, c] = teams;
 
   it('sorts by score and breaks ties by who reached the score first', () => {
-    const s = computeStandings(teams, [], [ev(a.id, 20, 5), ev(b.id, 20, 3), ev(c.id, 10, 1)], { startingScore: 0 });
+    const s = computeStandings(teams, [ev(a.id, 20, 5), ev(b.id, 20, 3), ev(c.id, 10, 1)], { startingScore: 0 });
     expect(s.map((x) => x.teamId)).toEqual([b.id, a.id, c.id]);
     expect(s.map((x) => x.rank)).toEqual([1, 2, 3]);
   });
 
   it('shares a rank when there is nothing to break the tie', () => {
-    const s = computeStandings(teams, [], [], { startingScore: 0 });
+    const s = computeStandings(teams, [], { startingScore: 0 });
     expect(s.every((x) => x.rank === 1)).toBe(true);
   });
 
   it('reports rank movement and the gap to the next rank', () => {
-    const before = computeStandings(teams, [], [ev(a.id, 30, 1), ev(b.id, 20, 2)], { startingScore: 0 });
+    const before = computeStandings(teams, [ev(a.id, 30, 1), ev(b.id, 20, 2)], { startingScore: 0 });
     const after = attachPrevRanks(
-      computeStandings(teams, [], [ev(a.id, 30, 1), ev(b.id, 20, 2), ev(b.id, 20, 3)], { startingScore: 0 }),
+      computeStandings(teams, [ev(a.id, 30, 1), ev(b.id, 20, 2), ev(b.id, 20, 3)], { startingScore: 0 }),
       before,
     );
     expect(rankTrend(after.find((x) => x.teamId === b.id)!)).toEqual({ trend: 'up', delta: 1 });
@@ -128,13 +127,4 @@ describe('stats', () => {
     expect(streakDays(events, 't1', now)).toBe(2);
   });
 
-  it('computes member contribution shares', () => {
-    const members = [
-      { id: 'm1', teamId: 't1', name: 'A' },
-      { id: 'm2', teamId: 't1', name: 'B' },
-    ];
-    const c = memberContributions([ev('t1', 30, 1, 'm1'), ev('t1', 10, 2, 'm2')], members, 't1');
-    expect(c[0].member.id).toBe('m1');
-    expect(c[0].share).toBeCloseTo(0.75);
-  });
 });

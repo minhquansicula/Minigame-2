@@ -66,12 +66,6 @@ export interface Team {
   active: boolean;
 }
 
-export interface Member {
-  id: Id;
-  teamId: Id;
-  name: string;
-}
-
 export type ScoreAction =
   | 'correct'
   | 'incorrect'
@@ -82,7 +76,6 @@ export type ScoreAction =
 export interface ScoreEvent {
   id: Id;
   teamId: Id;
-  memberId: Id;
   action: ScoreAction;
   points: number;
   at: number;
@@ -150,10 +143,4 @@ export interface GameConfig {
   categories: Category[];
   difficulties: Difficulty[];
   teams: Team[];
-  members: Member[];
-  /** Host mode: one operator plays every team's turn on this device. */
-  host: {
-    /** Shown in history when no representative was picked. */
-    teamMemberLabel: string;
-  };
 }

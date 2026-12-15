@@ -88,22 +88,17 @@ export function TurnIntro({
   team,
   config,
   available,
-  memberId,
   onReady,
   onReuseBank,
   onChangeTeam,
-  onPickMember,
 }: {
   team: Team;
   config: GameConfig;
   available: number;
-  memberId: string | null;
   onReady: () => void;
   onReuseBank: () => void;
   onChangeTeam: () => void;
-  onPickMember: (memberId: string | null) => void;
 }) {
-  const members = config.members.filter((m) => m.teamId === team.id);
   const seconds = Math.round(config.turn.durationMs / 1000);
   const rules = [
     { icon: 'clock' as const, text: `${seconds} giây cho cả lượt, không reset giữa các thẻ` },
@@ -138,29 +133,6 @@ export function TurnIntro({
           <Icon name="undo" size={16} /> Đổi nhóm
         </button>
       </div>
-      {members.length ? (
-        <fieldset className="w-full">
-          <legend className="mb-2 w-full text-center text-xs font-semibold text-muted">Đại diện lên chơi (không bắt buộc)</legend>
-          <div className="flex flex-wrap justify-center gap-2">
-            {[{ id: null as string | null, name: config.host.teamMemberLabel }, ...members].map((m) => {
-              const active = memberId === m.id;
-              return (
-                <button
-                  key={m.id ?? 'team'}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onPickMember(m.id)}
-                  className={`min-h-11 rounded-full border-2 border-ink px-4 text-sm font-semibold transition-colors duration-150 ${
-                    active ? 'bg-cta text-[#1d1433]' : 'bg-surface hover:bg-surface-2'
-                  }`}
-                >
-                  {m.name}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      ) : null}
       <ul className="glass w-full space-y-2.5 rounded-panel p-4 text-left text-sm">
         {rules.map((r) => (
           <li key={r.text} className="flex items-center gap-3">

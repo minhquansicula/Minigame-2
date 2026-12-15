@@ -206,7 +206,6 @@ function RankTable({
           <tr className="border-b border-line text-xs font-semibold tracking-wide text-muted uppercase">
             <th scope="col" className="w-20 px-5 py-3">Hạng</th>
             <th scope="col" className="px-3 py-3">Nhóm</th>
-            <th scope="col" className="px-3 py-3 text-right">Thành viên</th>
             <th scope="col" className="px-3 py-3 text-right">Điểm</th>
             <th scope="col" className="w-28 px-5 py-3 text-right">Thay đổi</th>
           </tr>
@@ -235,7 +234,6 @@ function RankTable({
                     {me ? <YouBadge /> : null}
                   </div>
                 </td>
-                <td className="num px-3 py-3 text-right text-muted">{s.memberCount}</td>
                 <td className="px-3 py-3 text-right">
                   <CountUp value={s.total} className="font-extrabold" />
                 </td>

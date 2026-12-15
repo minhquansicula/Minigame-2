@@ -181,11 +181,9 @@ export function PlayScreen() {
             team={team}
             config={config}
             available={available}
-            memberId={turn.memberId}
             onReady={() => actions.startCountdown()}
             onReuseBank={() => actions.reuseQuestionBank()}
             onChangeTeam={() => actions.clearTeam()}
-            onPickMember={(id) => actions.setRepresentative(id)}
           />
         ) : (
           <TurnSummary

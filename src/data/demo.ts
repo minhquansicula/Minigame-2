@@ -15,8 +15,7 @@ export function generateDemoHistory(config: GameConfig, now: number, seed = 2024
   for (let dayOffset = 29; dayOffset >= 0; dayOffset--) {
     const dayStart = today - dayOffset * DAY_MS;
     for (const team of config.teams) {
-      const teamMembers = config.members.filter((m) => m.teamId === team.id);
-      if (teamMembers.length === 0 || rng() < 0.35) continue;
+      if (rng() < 0.35) continue;
       const turnId = `demo-${team.id}-${dayOffset}`;
       const plays = 2 + Math.floor(rng() * 5);
       // Keep today's history earlier than "now" so live updates always come after it.
@@ -30,7 +29,6 @@ export function generateDemoHistory(config: GameConfig, now: number, seed = 2024
         events.push({
           id: `demo-${n++}`,
           teamId: team.id,
-          memberId: pick(teamMembers, rng).id,
           action,
           points,
           at,
@@ -51,12 +49,9 @@ export function simulateLiveEvents(config: GameConfig, now: number, rng: () => n
   const out: ScoreEvent[] = [];
   for (let i = 0; i < count; i++) {
     const team = pick(others, rng);
-    const teamMembers = config.members.filter((m) => m.teamId === team.id);
-    if (teamMembers.length === 0) continue;
     out.push({
       id: `live-${now}-${i}`,
       teamId: team.id,
-      memberId: pick(teamMembers, rng).id,
       action: 'correct',
       points: pick([10, 10, 20, 30], rng),
       at: now - i,

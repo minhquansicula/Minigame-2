@@ -19,7 +19,7 @@ export function catSrc(id: CatId | undefined): string | null {
   return c ? `${import.meta.env.BASE_URL}cats/${c.file}` : null;
 }
 
-/** Stable cat for anything without an explicit avatar (members, new teams). */
+/** Stable cat for anything without an explicit avatar (e.g. newly added teams). */
 export function catFor(key: string): CatId {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;

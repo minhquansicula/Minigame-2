@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { currentQuestion, teamMemberId, useGame } from './game';
+import { currentQuestion, useGame } from './game';
 
 const initial = useGame.getState();
 
@@ -19,24 +19,13 @@ describe('host mode', () => {
     expect(useGame.getState().startCountdown()).toBe(false);
   });
 
-  it('records points for the picked team and representative', () => {
-    useGame.getState().selectTeam('team-7');
-    useGame.getState().setRepresentative('m-7-1');
-    useGame.getState().startCountdown();
-    useGame.getState().beginTurn(0);
+  it('records points for the picked team', () => {
+    startTurn(0, 'team-7');
     useGame.getState().accept(false, 10);
     const q = currentQuestion(useGame.getState())!;
     useGame.getState().answer(q.correctOptionIds, 20);
-    const ev = useGame.getState().events.at(-1)!;
-    expect(ev.teamId).toBe('team-7');
-    expect(ev.memberId).toBe('m-7-1');
+    expect(useGame.getState().events.at(-1)?.teamId).toBe('team-7');
     expect(useGame.getState().focusTeamId).toBe('team-7');
-  });
-
-  it('falls back to a whole-team entry without a representative', () => {
-    startTurn(0, 'team-2');
-    useGame.getState().skip(10);
-    expect(useGame.getState().events.at(-1)?.memberId).toBe(teamMemberId('team-2'));
   });
 
   it('clears the team after a turn so the host picks the next one', () => {
@@ -60,12 +49,6 @@ describe('host mode', () => {
     const qs = useGame.getState().questions;
     expect(qs.find((x) => x.id === q.id)?.title).toBe('Đã sửa');
     expect(qs).toHaveLength(initial.questions.length);
-  });
-
-  it('rejects representatives from another team', () => {
-    useGame.getState().selectTeam('team-1');
-    useGame.getState().setRepresentative('m-9-0');
-    expect(useGame.getState().turn.memberId).toBeNull();
   });
 });
 

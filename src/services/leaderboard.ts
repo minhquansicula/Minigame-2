@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { attachPrevRanks, computeStandings, type Standing } from '../engine/ranking';
 import { periodStart, type Period } from '../engine/stats';
 import { useGame } from '../stores/game';
@@ -7,8 +7,8 @@ import type { GameConfig, ScoreEvent } from '../types';
 export function standingsFor(config: GameConfig, events: readonly ScoreEvent[], period: Period, now: number): Standing[] {
   const from = periodStart(period, now);
   const base = { from, startingScore: config.startingScore };
-  const current = computeStandings(config.teams, config.members, events, base);
-  const previous = computeStandings(config.teams, config.members, events, {
+  const current = computeStandings(config.teams, events, base);
+  const previous = computeStandings(config.teams, events, {
     ...base,
     until: now - config.ranking.rankChangeWindowMs,
   });

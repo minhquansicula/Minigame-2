@@ -20,7 +20,7 @@
 
 - "Ưu tiên" (vuốt lên) = nhận câu hỏi với điểm ×2, tối đa 2 lần/lượt.
 - "Hoàn tác" chỉ áp dụng cho thẻ vừa bỏ qua, tối đa 2 lần/lượt; câu đã trả lời không hoàn tác được.
-- Chế độ quản trò: một người thao tác cho mọi nhóm trên cùng máy. Mỗi lượt bắt đầu bằng màn chọn nhóm (phím 1–9), có thể chọn đại diện hoặc để "Cả nhóm". Hết lượt quay lại màn chọn nhóm.
+- Chế độ quản trò: một người thao tác cho mọi nhóm trên cùng máy. Mỗi lượt bắt đầu bằng màn chọn nhóm (phím 1–9). Chỉ theo dõi theo nhóm, không có danh sách thành viên. Hết lượt quay lại màn chọn nhóm.
 - Trong lúc chơi, thanh điều hướng ẩn đi để thẻ chiếm toàn màn hình (focus mode); tạm dừng hoặc hết lượt thì hiện lại.
 - Không còn dữ liệu demo hay điểm giả của nhóm khác (`seedDemoHistory` / `simulateOtherTeams` = false). "Bắt đầu ván mới" xoá điểm, có xác nhận.
 

@@ -65,7 +65,7 @@ export function RankRow({
           <span className="truncate font-bold">{standing.team.name}</span>
           {me ? <YouBadge /> : null}
         </div>
-        <span className="text-xs text-muted">{standing.memberCount} thành viên</span>
+
       </div>
       <div className="flex flex-col items-end">
         <CountUp value={standing.total} className="text-lg font-extrabold" />

@@ -29,8 +29,6 @@ export interface TurnState {
   id: Id;
   /** Team the host is playing for. Null until a team is picked. */
   teamId: Id | null;
-  /** Optional representative; null means the team as a whole. */
-  memberId: Id | null;
   phase: TurnPhase;
   resumePhase: TurnPhase | null;
   clock: TurnClock;
@@ -61,7 +59,6 @@ interface GameState {
 
   selectTeam: (teamId: Id) => boolean;
   clearTeam: () => void;
-  setRepresentative: (memberId: Id | null) => void;
   focusTeam: (teamId: Id) => void;
   resetScores: () => void;
 
@@ -95,7 +92,6 @@ function freshTurn(seq: number): TurnState {
   return {
     id: `turn-${Date.now().toString(36)}-${seq}`,
     teamId: null,
-    memberId: null,
     phase: 'intro',
     resumePhase: null,
     clock: idleClock,
@@ -141,14 +137,13 @@ export const useGame = create<GameState>()(
         return p === 'intro' || p === 'summary';
       };
 
-      const record = (e: Omit<ScoreEvent, 'id' | 'teamId' | 'memberId' | 'turnId'>, now: number) => {
+      const record = (e: Omit<ScoreEvent, 'id' | 'teamId' | 'turnId'>, now: number) => {
         const { turn } = get();
         if (!turn.teamId) return;
         const event: ScoreEvent = {
           ...e,
           id: eventId(now),
           teamId: turn.teamId,
-          memberId: turn.memberId ?? teamMemberId(turn.teamId),
           turnId: turn.id,
         };
         set((s) => ({ events: [...s.events, event] }));
@@ -168,21 +163,14 @@ export const useGame = create<GameState>()(
           const { turn, config } = get();
           if (turn.phase !== 'intro') return false;
           if (!config.teams.some((t) => t.id === teamId && t.active)) return false;
-          set({ focusTeamId: teamId, turn: { ...turn, teamId, memberId: null } });
+          set({ focusTeamId: teamId, turn: { ...turn, teamId } });
           return true;
         },
 
         clearTeam: () => {
           const { turn } = get();
           if (turn.phase !== 'intro') return;
-          set({ turn: { ...turn, teamId: null, memberId: null } });
-        },
-
-        setRepresentative: (memberId) => {
-          const { turn, config } = get();
-          if (turn.phase !== 'intro' || !turn.teamId) return;
-          if (memberId && !config.members.some((m) => m.id === memberId && m.teamId === turn.teamId)) return;
-          set({ turn: { ...turn, memberId } });
+          set({ turn: { ...turn, teamId: null } });
         },
 
         focusTeam: (teamId) => {
@@ -450,11 +438,6 @@ export const useGame = create<GameState>()(
     },
   ),
 );
-
-/** Ledger id for points scored by the team without a named representative. */
-export function teamMemberId(teamId: Id): Id {
-  return `team:${teamId}`;
-}
 
 export function currentQuestion(s: Pick<GameState, 'questions' | 'turn'>): Question | null {
   const id = s.turn.deckIds[s.turn.cursor];

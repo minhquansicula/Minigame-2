@@ -1,17 +1,14 @@
-﻿import { motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { ScreenHeader } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { EmptyState, ErrorBanner, Skeleton } from '../../components/Feedback';
 import { Icon, type IconName } from '../../components/Icon';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { CatAvatar, TeamAvatar } from '../../components/TeamAvatar';
-import { catFor } from '../../data/cats';
+import { TeamAvatar } from '../../components/TeamAvatar';
 import { gapToNext } from '../../engine/ranking';
 import {
   dailySeries,
   groupByDay,
-  memberContributions,
   pointsSince,
   startOfDay,
   streakDays,
@@ -20,7 +17,7 @@ import {
 } from '../../engine/stats';
 import { routeHref } from '../../hooks/useHashRoute';
 import { useLeaderboard } from '../../services/leaderboard';
-import { teamMemberId, useGame } from '../../stores/game';
+import { useGame } from '../../stores/game';
 import type { ScoreEvent } from '../../types';
 import { ProgressBar } from '../leaderboard/LeaderboardScreen';
 import { ScoreChart } from './ScoreChart';
@@ -56,26 +53,15 @@ export function MyTeamScreen() {
   // Re-evaluate "today" whenever new score data arrives.
   const now = useMemo(() => Date.now(), [events]);
 
-  // Points the host entered without naming a representative count for a "whole team" row.
-  const members = useMemo(
-    () => [...config.members, { id: teamMemberId(teamId), teamId, name: config.host.teamMemberLabel }],
-    [config.members, config.host.teamMemberLabel, teamId],
-  );
   const teamEvents = useMemo(() => events.filter((e) => e.teamId === teamId), [events, teamId]);
-  const contributions = useMemo(
-    () => memberContributions(teamEvents, members, teamId).filter((c) => c.member.id !== teamMemberId(teamId) || c.points !== 0),
-    [teamEvents, members, teamId],
-  );
   const series = useMemo(() => dailySeries(teamEvents, teamId, Number(range), now), [teamEvents, teamId, range, now]);
   // Skips with no points are noise in the history; keep anything that moved the score.
   const history = useMemo(() => teamEvents.filter((e) => e.points !== 0 || e.action === 'incorrect'), [teamEvents]);
   const groups = useMemo(() => groupByDay(history.slice(-historyLimit)), [history, historyLimit]);
-  const memberName = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
 
   const standings = feed.standings;
   const mine = standings?.find((s) => s.teamId === teamId) ?? null;
   const gap = standings ? gapToNext(standings, teamId) : null;
-  const top = contributions[0];
 
   const quick: Array<{ icon: IconName; label: string; value: number; suffix?: string; tone: string }> = [
     { icon: 'bolt', label: 'Hôm nay', value: pointsSince(teamEvents, teamId, startOfDay(now)), tone: 'text-gold' },
@@ -138,10 +124,7 @@ export function MyTeamScreen() {
               <div className="relative">
                 <div className="flex items-center gap-3">
                   <TeamAvatar team={team} size={52} ring="var(--accent)" />
-                  <div className="min-w-0">
-                    <h2 className="truncate text-xl font-extrabold">{team.name}</h2>
-                    <p className="text-xs text-muted">{contributions.length} thành viên</p>
-                  </div>
+                  <h2 className="min-w-0 truncate text-2xl font-extrabold">{team.name}</h2>
                 </div>
                 <div className="mt-5 flex items-end gap-6">
                   <div>
@@ -220,56 +203,8 @@ export function MyTeamScreen() {
           </section>
         </div>
 
-        {/* Right: members + history */}
+        {/* Right: score history */}
         <div className="flex min-w-0 flex-col gap-4">
-          <section aria-labelledby="members-title" className="glass rounded-panel p-5">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 id="members-title" className="font-bold">
-                Đóng góp thành viên
-              </h2>
-              {top && top.points > 0 ? (
-                <span className="text-xs text-muted">
-                  Nhiều nhất: <span className="font-semibold text-fg">{top.member.name}</span>
-                </span>
-              ) : null}
-            </div>
-            {contributions.length === 0 ? (
-              <EmptyState title="Chưa có thành viên" body="Nhóm chưa có danh sách thành viên. Điểm vẫn được tính cho cả nhóm." />
-            ) : (
-              <ol className="flex flex-col gap-2.5">
-                {contributions.map((c, i) => {
-                  const whole = c.member.id === teamMemberId(teamId);
-                  return (
-                    <li key={c.member.id} className="rounded-2xl border-2 border-transparent bg-surface-2 px-3 py-2.5">
-                      <div className="flex items-center gap-3">
-                        <span className="num w-5 text-center text-sm font-bold text-muted">{i + 1}</span>
-                        {whole ? (
-                          <TeamAvatar team={team} size={38} badge={false} />
-                        ) : (
-                          <CatAvatar cat={catFor(c.member.id)} size={38} color={team.color} label={c.member.name} />
-                        )}
-                        <span className="min-w-0 flex-1 truncate font-semibold">{c.member.name}</span>
-                        <CountUp value={c.points} className="font-extrabold" />
-                      </div>
-                      <div className="mt-2 flex items-center gap-2 pl-[66px]">
-                        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-surface">
-                          <motion.div
-                            className="h-full w-full origin-left"
-                            style={{ background: team.color }}
-                            initial={{ scaleX: 0 }}
-                            animate={{ scaleX: c.share }}
-                            transition={{ duration: 0.7, delay: 0.1 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                          />
-                        </div>
-                        <span className="num w-10 text-right text-xs text-muted">{Math.round(c.share * 100)}%</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
-
           <section aria-labelledby="history-title" className="glass rounded-panel p-5">
             <h2 id="history-title" className="mb-3 font-bold">
               Lịch sử điểm
@@ -285,7 +220,7 @@ export function MyTeamScreen() {
                 }
               />
             ) : (
-              <div className="max-h-[480px] overflow-y-auto overscroll-contain pr-1">
+              <div className="max-h-[640px] overflow-y-auto overscroll-contain pr-1">
                 {groups.map((g) => (
                   <div key={g.day} className="mb-3">
                     <h3 className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--bg-2)_85%,transparent)] py-1.5 text-xs font-bold tracking-wide text-muted uppercase backdrop-blur">
@@ -300,9 +235,9 @@ export function MyTeamScreen() {
                           <time className="num w-11 shrink-0 text-xs text-muted" dateTime={new Date(e.at).toISOString()}>
                             {timeFmt.format(e.at)}
                           </time>
-                          <span className="min-w-0 flex-1 truncate">
-                            <span className="font-semibold">{memberName.get(e.memberId) ?? 'Thành viên'}</span>
-                            <span className="text-muted"> · {ACTION_LABEL[e.action]}{e.priority ? ' (ưu tiên)' : ''}</span>
+                          <span className="min-w-0 flex-1 truncate font-semibold">
+                            {ACTION_LABEL[e.action]}
+                            {e.priority ? <span className="font-normal text-muted"> (ưu tiên)</span> : null}
                           </span>
                           <span
                             className={`num shrink-0 font-bold ${e.points > 0 ? 'text-like' : e.points < 0 ? 'text-nope' : 'text-muted'}`}

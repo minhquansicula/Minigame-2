@@ -1,4 +1,4 @@
-import type { Id, Member, ScoreEvent } from '../types';
+import type { Id, ScoreEvent } from '../types';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -71,32 +71,6 @@ export function turnsCompleted(events: readonly ScoreEvent[], teamId: Id): numbe
   const turns = new Set<Id>();
   for (const e of events) if (e.teamId === teamId) turns.add(e.turnId);
   return turns.size;
-}
-
-export interface Contribution {
-  member: Member;
-  points: number;
-  share: number;
-}
-
-export function memberContributions(
-  events: readonly ScoreEvent[],
-  members: readonly Member[],
-  teamId: Id,
-): Contribution[] {
-  const teamMembers = members.filter((m) => m.teamId === teamId);
-  const points = new Map<Id, number>(teamMembers.map((m) => [m.id, 0]));
-  for (const e of events) {
-    if (e.teamId !== teamId || !points.has(e.memberId)) continue;
-    points.set(e.memberId, (points.get(e.memberId) ?? 0) + e.points);
-  }
-  const positiveTotal = [...points.values()].reduce((s, p) => s + Math.max(0, p), 0);
-  return teamMembers
-    .map((member) => {
-      const p = points.get(member.id) ?? 0;
-      return { member, points: p, share: positiveTotal > 0 ? Math.max(0, p) / positiveTotal : 0 };
-    })
-    .sort((a, b) => b.points - a.points || a.member.name.localeCompare(b.member.name, 'vi'));
 }
 
 export interface DayGroup {

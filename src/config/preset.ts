@@ -1,4 +1,4 @@
-﻿import type { GameConfig, Member, Team } from '../types';
+﻿import type { GameConfig, Team } from '../types';
 
 /**
  * Default preset "MLN122 - Quẹt 60 - Nhóm 3".
@@ -25,28 +25,6 @@ const teams: Team[] = TEAM_SEED.map(([n, color, avatar], i) => ({
   order: i,
   active: true,
 }));
-
-const MEMBER_NAMES = [
-  'An', 'Bình', 'Chi', 'Dũng', 'Giang', 'Hà', 'Hiếu', 'Huy', 'Khánh', 'Lan',
-  'Linh', 'Long', 'Mai', 'Nam', 'Ngọc', 'Phúc', 'Quân', 'Quỳnh', 'Sơn', 'Thảo',
-  'Trang', 'Trí', 'Tú', 'Uyên', 'Việt', 'Vy', 'Yến', 'Đạt', 'Hằng', 'Tâm',
-  'Thư', 'Tùng', 'Nhi', 'Kiên', 'Hân', 'Phong', 'Hưng', 'Duy', 'Thanh', 'Ánh',
-];
-
-// Unequal team sizes on purpose: the game must not assume a fixed size.
-const TEAM_SIZES = [5, 4, 6, 5, 3, 5, 4, 6];
-
-const members: Member[] = [];
-let nameCursor = 0;
-teams.forEach((team, i) => {
-  for (let k = 0; k < TEAM_SIZES[i]; k++) {
-    members.push({
-      id: `m-${team.short}-${k}`,
-      teamId: team.id,
-      name: MEMBER_NAMES[nameCursor++ % MEMBER_NAMES.length],
-    });
-  }
-});
 
 export const defaultConfig: GameConfig = {
   id: 'mln122-quet60-nhom3',
@@ -121,6 +99,4 @@ export const defaultConfig: GameConfig = {
     { id: 'hard', label: 'Khó', points: 30, order: 3 },
   ],
   teams,
-  members,
-  host: { teamMemberLabel: 'Cả nhóm' },
 };

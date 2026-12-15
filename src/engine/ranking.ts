@@ -1,4 +1,4 @@
-import type { Id, Member, ScoreEvent, Team } from '../types';
+﻿import type { Id, ScoreEvent, Team } from '../types';
 
 export interface Standing {
   teamId: Id;
@@ -7,7 +7,6 @@ export interface Standing {
   rank: number;
   /** Rank at the comparison point; null when unknown. */
   prevRank: number | null;
-  memberCount: number;
   /** Timestamp of the last score change. Used by the tie-breaker. */
   reachedAt: number;
 }
@@ -26,13 +25,10 @@ export interface StandingsWindow {
  */
 export function computeStandings(
   teams: readonly Team[],
-  members: readonly Member[],
   events: readonly ScoreEvent[],
   window: StandingsWindow,
 ): Standing[] {
   const totals = new Map<Id, { total: number; reachedAt: number }>();
-  const memberCount = new Map<Id, number>();
-  for (const m of members) memberCount.set(m.teamId, (memberCount.get(m.teamId) ?? 0) + 1);
 
   const base = window.from === undefined ? window.startingScore : 0;
   for (const t of teams) if (t.active) totals.set(t.id, { total: base, reachedAt: Number.POSITIVE_INFINITY });
@@ -67,7 +63,6 @@ export function computeStandings(
       reachedAt: row.reachedAt,
       rank: tied ? prev.rank : i + 1,
       prevRank: null,
-      memberCount: memberCount.get(row.team.id) ?? 0,
     });
   });
   return out;
