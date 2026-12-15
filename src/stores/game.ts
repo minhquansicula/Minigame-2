@@ -62,7 +62,8 @@ interface GameState {
   selectTeam: (teamId: Id) => boolean;
   clearTeam: () => void;
   focusTeam: (teamId: Id) => void;
-  resetScores: () => void;
+  /** Starts a new game (clears scores, history, used questions). Refused during a running turn. */
+  resetScores: () => boolean;
 
   /** Question bank editing. All refuse (return false) while a turn is running. */
   upsertQuestion: (q: Question) => boolean;
@@ -224,9 +225,19 @@ export const useGame = create<GameState>()(
         },
 
         resetScores: () => {
-          const { turn } = get();
-          if (turn.phase !== 'intro' && turn.phase !== 'summary') return;
-          set((s) => ({ events: [], usedQuestionIds: [], turnSeq: s.turnSeq + 1, turn: freshTurn(s.turnSeq + 1) }));
+          const { turn, config } = get();
+          // Never wipe data in the middle of a running turn.
+          if (turn.phase !== 'intro' && turn.phase !== 'summary') return false;
+          // New game: scores, history, used questions and the current turn go; the question bank stays.
+          set((s) => ({
+            events: [],
+            usedQuestionIds: [],
+            demoSeeded: false,
+            focusTeamId: config.teams[0]?.id ?? s.focusTeamId,
+            turnSeq: s.turnSeq + 1,
+            turn: freshTurn(s.turnSeq + 1),
+          }));
+          return true;
         },
 
         ensureDemoData: (now = Date.now()) => {

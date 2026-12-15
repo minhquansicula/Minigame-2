@@ -43,6 +43,25 @@ describe('host mode', () => {
     expect(useGame.getState().questions.some((q) => q.id === 'q-001')).toBe(false);
   });
 
+  it('new game clears scores and used questions but keeps the question bank', () => {
+    startTurn(0, 'team-6');
+    useGame.getState().accept(false, 10);
+    const q = currentQuestion(useGame.getState())!;
+    useGame.getState().answer(q.correctOptionIds, 20);
+    // Refused while the turn is still running.
+    expect(useGame.getState().resetScores()).toBe(false);
+    expect(useGame.getState().events.length).toBeGreaterThan(0);
+    useGame.getState().tick(60_000);
+    const bank = useGame.getState().questions.length;
+    expect(useGame.getState().resetScores()).toBe(true);
+    const s = useGame.getState();
+    expect(s.events).toEqual([]);
+    expect(s.usedQuestionIds).toEqual([]);
+    expect(s.turn.phase).toBe('intro');
+    expect(s.turn.teamId).toBeNull();
+    expect(s.questions).toHaveLength(bank);
+  });
+
   it('merges imports by id', () => {
     const q = { ...useGame.getState().questions[0], title: 'Đã sửa' };
     useGame.getState().importQuestions([q], 'merge');

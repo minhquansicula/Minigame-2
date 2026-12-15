@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../audio';
 import { CountUp } from '../../components/CountUp';
+import { NewGameButton } from '../../components/NewGameButton';
 import { Icon } from '../../components/Icon';
 import { Mascot } from '../../components/Mascot';
 import { TeamAvatar } from '../../components/TeamAvatar';
@@ -22,16 +23,11 @@ export interface TeamPickItem {
 export function TeamPicker({
   items,
   onPick,
-  onReset,
 }: {
   items: TeamPickItem[];
   onPick: (teamId: string) => void;
-  onReset: () => void;
 }) {
   const played = items.filter((i) => i.turns > 0).length;
-  const confirmReset = () => {
-    if (window.confirm('Xoá toàn bộ điểm và lịch sử của tất cả các nhóm để bắt đầu ván mới?')) onReset();
-  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -76,11 +72,10 @@ export function TeamPicker({
           </li>
         ))}
       </ul>
-      {played > 0 ? (
-        <button type="button" onClick={confirmReset} className="mx-auto min-h-11 rounded-xl px-4 text-sm font-semibold text-muted underline-offset-2 hover:text-nope hover:underline">
-          Bắt đầu ván mới (xoá điểm)
-        </button>
-      ) : null}
+      <div className="flex flex-col items-center gap-1 pt-1">
+        <NewGameButton />
+        <p className="text-xs text-muted">Xoá điểm của tất cả các nhóm, giữ nguyên câu hỏi.</p>
+      </div>
     </motion.div>
   );
 }

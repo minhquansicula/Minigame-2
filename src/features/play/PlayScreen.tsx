@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundToggle } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
@@ -186,7 +186,7 @@ export function PlayScreen() {
   if (!team) {
     return (
       <div className="flex min-h-[calc(100dvh-92px-env(safe-area-inset-bottom))] items-center lg:min-h-[calc(100dvh-84px)]">
-        <TeamPicker items={pickItems} onPick={(id) => actions.selectTeam(id)} onReset={() => actions.resetScores()} />
+        <TeamPicker items={pickItems} onPick={(id) => actions.selectTeam(id)} />
       </div>
     );
   }

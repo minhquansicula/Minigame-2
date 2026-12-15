@@ -1,9 +1,10 @@
-﻿import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScreenHeader } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { EmptyState, ErrorBanner, Skeleton } from '../../components/Feedback';
 import { Icon } from '../../components/Icon';
+import { NewGameButton } from '../../components/NewGameButton';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { TeamAvatar } from '../../components/TeamAvatar';
 import { gapToNext, type Standing } from '../../engine/ranking';
@@ -82,10 +83,13 @@ export function LeaderboardScreen({ period }: { period: Period }) {
           onChange={(p) => navigate('leaderboard', { period: p }, true)}
           className="self-start"
         />
-        <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Icon name="info" size={14} />
-          {config.ranking.tieBreakerLabel}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 md:justify-end">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <Icon name="info" size={14} />
+            {config.ranking.tieBreakerLabel}
+          </p>
+          <NewGameButton variant="ghost" />
+        </div>
       </div>
 
       {feed.status === 'error' && feed.error ? (
