@@ -278,9 +278,15 @@ export function PlayScreen() {
 
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col gap-2 pb-[max(8px,env(safe-area-inset-bottom))] short:grid short:grid-cols-[auto_minmax(0,1fr)_auto] short:items-center short:gap-3 short:px-3 lg:grid lg:grid-cols-[1fr_minmax(0,640px)_1fr] lg:items-center lg:gap-8 lg:pb-0">
-            <div className="relative min-h-0 flex-1 px-2 pt-1 short:col-start-2 short:row-start-1 short:h-full short:pt-0 lg:col-start-2 lg:row-start-1 lg:h-full lg:pt-2">
+            <div
+              className={`relative min-h-0 flex-1 px-2 pt-1 short:row-start-1 short:h-full short:pt-0 lg:row-start-1 lg:h-full lg:pt-2 ${
+                // The question needs the full width; the swipe card sits between the side buttons.
+                showQuestion ? 'short:col-span-3 short:col-start-1 lg:col-span-3 lg:col-start-1' : 'short:col-start-2 lg:col-start-2'
+              }`}
+            >
               {showQuestion ? (
-                <div className="grid h-full place-items-center">
+                // Top padding keeps the feedback banner from covering the question header.
+                <div className="grid h-full place-items-center pt-14 lg:pt-16">
                   <QuestionView
                     key={q.id}
                     question={q}
@@ -347,6 +353,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: stri
 
 function FeedbackBanner() {
   const fb = useGame((s) => (s.turn.phase === 'feedback' ? s.turn.feedback : null));
+  const reaction = catSrc(fb?.reaction ?? undefined);
   return (
     <AnimatePresence>
       {fb ? (
@@ -360,10 +367,22 @@ function FeedbackBanner() {
           className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center"
         >
           <span
-            className={`sticker rounded-full px-6 py-2 font-meme text-2xl tracking-wide text-[#1d1433] uppercase ${fb.correct ? 'bg-like' : 'bg-nope'}`}
+            className={`sticker flex items-center gap-3 rounded-full py-1.5 pr-6 pl-1.5 font-meme text-2xl tracking-wide text-[#1d1433] uppercase lg:text-3xl ${fb.correct ? 'bg-like' : 'bg-nope'}`}
           >
+            {reaction ? (
+              <motion.img
+                src={reaction}
+                alt=""
+                width={64}
+                height={64}
+                initial={{ rotate: fb.correct ? -20 : 20, scale: 0.6 }}
+                animate={{ rotate: fb.correct ? -6 : 6, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                className="size-14 rounded-full border-[2.5px] border-ink object-cover lg:size-16"
+              />
+            ) : null}
             {fb.message || (fb.correct ? 'Đúng' : 'Sai')}
-            {fb.total !== 0 ? <span className="num ml-2">{fb.total > 0 ? `+${fb.total}` : fb.total}</span> : null}
+            {fb.total !== 0 ? <span className="num">{fb.total > 0 ? `+${fb.total}` : fb.total}</span> : null}
           </span>
         </motion.div>
       ) : null}

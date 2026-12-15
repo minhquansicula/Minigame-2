@@ -1,4 +1,4 @@
-// Downloads freely licensed cat (meme) photos from Wikimedia Commons into public/cats/
+﻿// Downloads freely licensed cat (meme) photos from Wikimedia Commons into public/cats/
 // and writes src/data/cats.credits.json with author + license for attribution.
 // Usage: node scripts/fetch-cats.mjs   (re-runs only fetch missing slots)
 import { existsSync } from 'node:fs';
@@ -29,9 +29,21 @@ const SLOTS = {
   scottish: 'Scottish Fold',
   sphynx: 'sphynx cat',
   laptop: 'cat on laptop keyboard',
+  // Famous / meme cats (exact files, freely licensed).
+  lilbub: 'File:Lil-Bub-2013 (cropped).jpg',
+  larry: 'File:Larry Chief Mouser (cropped).jpg',
+  sunglasses: 'File:Cat wearing sunglasses.jpg',
+  smile: 'File:So happy smiling cat.jpg',
+  crying: 'File:Cat crying (Lolcat).jpg',
+  calmdown: 'File:Lolcat - calm down.jpg',
+  help: 'File:Lolcat Help!.jpg',
+  getyou: "File:Lolcat - I'll get you for this.png",
+  joinyou: 'File:Lolcat May I Join You.jpg',
+  folder: 'File:Lolcat in folder.jpg',
+  keyboard: 'File:Wikicat-keyboard.jpeg',
 };
 
-const OK_LICENSE = /^(CC0|CC BY(-SA)? [0-9.]+|Public domain|PD)/i;
+const OK_LICENSE = /^(CC0|CC BY(-SA)? [0-9.]+|Public domain|PD|OGL)/i;
 const strip = (html = '') => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const IIPROP = '&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=640&iiextmetadatafilter=LicenseShortName|Artist';
@@ -49,19 +61,20 @@ async function getJson(url, tries = 5) {
   throw new Error('rate limited');
 }
 
-function candidates(json, requireCatTitle) {
+function candidates(json, requireCatTitle, minSide = 400) {
   return Object.values(json.query?.pages ?? {})
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
     .map((p) => ({ title: p.title, info: p.imageinfo?.[0] }))
     .filter(({ title }) => !requireCatTitle || (/cat|kitten|kitty|felis/i.test(title) && !/catalog|cathedral|catholic|category/i.test(title)))
-    .filter(({ info }) => info && /jpeg|png|webp/.test(info.mime) && info.width >= 400 && info.height >= 400)
+    .filter(({ info }) => info && /jpeg|png|webp/.test(info.mime) && info.width >= minSide && info.height >= minSide)
     .filter(({ info }) => OK_LICENSE.test(info.extmetadata?.LicenseShortName?.value ?? ''));
 }
 
 async function find(q) {
   if (q.startsWith('File:')) {
     const json = await getJson(`https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=${encodeURIComponent(q)}${IIPROP}`);
-    return candidates(json, false);
+    // Hand-picked files: allow smaller originals.
+    return candidates(json, false, 300);
   }
   const json = await getJson(
     'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search' +

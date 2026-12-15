@@ -15,6 +15,8 @@ export interface Feedback extends AnswerResult {
   selectedIds: Id[];
   correctIds: Id[];
   message: string;
+  /** Meme cat photo id for the reaction sticker. */
+  reaction: string | null;
   priority: boolean;
 }
 
@@ -320,12 +322,14 @@ export const useGame = create<GameState>()(
           if (!q || turn.answeredIds.includes(q.id)) return null;
           const result = scoreAnswer(q, selectedIds, config, turn.priority);
           const messages = result.correct ? config.labels.correct : config.labels.incorrect;
+          const reactions = result.correct ? config.reactions.correct : config.reactions.incorrect;
           const feedback: Feedback = {
             ...result,
             questionId: q.id,
             selectedIds,
             correctIds: q.correctOptionIds,
             message: messages.length ? pick(messages, Math.random) : '',
+            reaction: reactions.length ? pick(reactions, Math.random) : null,
             priority: turn.priority,
           };
           record(

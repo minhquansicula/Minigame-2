@@ -131,6 +131,8 @@ export interface GameConfig {
   leaderboard: { pollMs: number; simulateOtherTeams: boolean; seedDemoHistory: boolean };
   /** Cat photo id per mascot mood. */
   mascot: Record<'happy' | 'excited' | 'confused' | 'sleepy' | 'panic', string>;
+  /** Meme cat photos shown with answer feedback (one is picked at random). */
+  reactions: { correct: string[]; incorrect: string[] };
   labels: {
     skip: string;
     accept: string;

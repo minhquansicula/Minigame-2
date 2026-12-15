@@ -6,14 +6,14 @@
  */
 
 const TEAM_SEED: Array<[string, string, string]> = [
-  ['1', '#FF8A3D', 'orange'],
+  ['1', '#FF8A3D', 'smile'],
   ['2', '#3B9DFF', 'tuxedo'],
-  ['4', '#B26BFF', 'siamese'],
+  ['4', '#B26BFF', 'lilbub'],
   ['5', '#2ED47A', 'grumpy'],
   ['6', '#FF4D85', 'blep'],
-  ['7', '#00C2D1', 'black'],
+  ['7', '#00C2D1', 'sunglasses'],
   ['8', '#F5A524', 'fluffy'],
-  ['9', '#8B93FF', 'sphynx'],
+  ['9', '#8B93FF', 'larry'],
 ];
 
 const teams: Team[] = TEAM_SEED.map(([n, color, avatar], i) => ({
@@ -64,7 +64,11 @@ export const defaultConfig: GameConfig = {
     tieBreakerLabel: 'Bằng điểm: nhóm đạt mức điểm đó sớm hơn xếp trên.',
   },
   leaderboard: { pollMs: 7_000, simulateOtherTeams: false, seedDemoHistory: false },
-  mascot: { happy: 'blep', excited: 'yawn', confused: 'grumpy', sleepy: 'sleepy', panic: 'stare' },
+  reactions: {
+    correct: ['sunglasses', 'smile', 'lilbub', 'blep'],
+    incorrect: ['crying', 'calmdown', 'getyou', 'help', 'grumpy'],
+  },
+  mascot: { happy: 'blep', excited: 'sunglasses', confused: 'crying', sleepy: 'sleepy', panic: 'help' },
   labels: {
     skip: 'Bỏ qua',
     accept: 'Trả lời',
@@ -83,14 +87,14 @@ export const defaultConfig: GameConfig = {
   categories: [
     { id: 'employment', label: 'Việc làm', gradient: ['#3B2DBE', '#00B8D9'], art: 'robot', image: 'laptop' },
     { id: 'productivity', label: 'Năng suất lao động', gradient: ['#0C7C59', '#B7FF58'], art: 'stopwatch', image: 'longcat' },
-    { id: 'ownership', label: 'Quan hệ sở hữu', gradient: ['#4B1D8F', '#8257FF'], art: 'vault', image: 'box' },
+    { id: 'ownership', label: 'Quan hệ sở hữu', gradient: ['#4B1D8F', '#8257FF'], art: 'vault', image: 'larry' },
     { id: 'distribution', label: 'Quan hệ phân phối', gradient: ['#7A4A00', '#FFD580'], art: 'scale', image: 'loaf' },
-    { id: 'management', label: 'Quản trị', gradient: ['#8A1538', '#FF5268'], art: 'alarm', image: 'yawn' },
+    { id: 'management', label: 'Quản trị', gradient: ['#8A1538', '#FF5268'], art: 'alarm', image: 'sunglasses' },
     { id: 'revolution', label: 'Cách mạng công nghiệp', gradient: ['#2B3245', '#BFC8E5'], art: 'gear', image: 'stare' },
-    { id: 'ai', label: 'Trí tuệ nhân tạo', gradient: ['#1B1464', '#00E5FF'], art: 'brain', image: 'kitten' },
-    { id: 'education', label: 'Đào tạo lại', gradient: ['#123F7A', '#3B9DFF'], art: 'cap', image: 'scottish' },
+    { id: 'ai', label: 'Trí tuệ nhân tạo', gradient: ['#1B1464', '#00E5FF'], art: 'brain', image: 'lilbub' },
+    { id: 'education', label: 'Đào tạo lại', gradient: ['#123F7A', '#3B9DFF'], art: 'cap', image: 'joinyou' },
     { id: 'artpulse', label: 'ArtPulse', gradient: ['#6A0F5C', '#FF4D85'], art: 'studio', image: 'grumpy2' },
-    { id: 'labor', label: 'Lao động', gradient: ['#5A2A0C', '#FF8A3D'], art: 'people', image: 'sleepy' },
+    { id: 'labor', label: 'Lao động', gradient: ['#5A2A0C', '#FF8A3D'], art: 'people', image: 'smile' },
   ],
   difficulties: [
     { id: 'easy', label: 'Dễ', points: 10, order: 1 },

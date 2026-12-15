@@ -101,10 +101,10 @@ export function CreditsButton({ className = '' }: { className?: string }) {
 
 const FLOATERS = [
   { cat: 'grumpy', cls: 'left-[-28px] top-[18%] w-28 md:w-36', r: '-10deg', delay: '0s' },
-  { cat: 'blep', cls: 'right-[-24px] top-[8%] w-24 md:w-32', r: '8deg', delay: '-3s' },
-  { cat: 'loaf', cls: 'right-[-30px] bottom-[22%] w-28 md:w-40', r: '-6deg', delay: '-5s' },
-  { cat: 'yawn', cls: 'left-[4%] bottom-[8%] hidden w-32 md:block', r: '7deg', delay: '-7s' },
-  { cat: 'kitten', cls: 'left-[46%] top-[-34px] hidden w-28 lg:block', r: '-4deg', delay: '-2s' },
+  { cat: 'lilbub', cls: 'right-[-24px] top-[8%] w-24 md:w-32', r: '8deg', delay: '-3s' },
+  { cat: 'folder', cls: 'right-[-30px] bottom-[22%] w-28 md:w-40', r: '-6deg', delay: '-5s' },
+  { cat: 'crying', cls: 'left-[4%] bottom-[8%] hidden w-32 md:block', r: '7deg', delay: '-7s' },
+  { cat: 'keyboard', cls: 'left-[46%] top-[-34px] hidden w-28 lg:block', r: '-4deg', delay: '-2s' },
 ];
 
 export function Background({ hidden = false }: { hidden?: boolean }) {
