@@ -62,7 +62,6 @@ export const defaultConfig: GameConfig = {
   deck: { seed: 60, shuffleOptions: true, stackSize: 3 },
   ranking: {
     tieBreakerLabel: 'Bằng điểm: nhóm đạt mức điểm đó sớm hơn xếp trên.',
-    rankChangeWindowMs: 60 * 60 * 1000,
   },
   leaderboard: { pollMs: 7_000, simulateOtherTeams: false, seedDemoHistory: false },
   mascot: { happy: 'blep', excited: 'yawn', confused: 'grumpy', sleepy: 'sleepy', panic: 'stare' },

@@ -68,6 +68,18 @@ export function computeStandings(
   return out;
 }
 
+/**
+ * Events as they were before the most recent turn, used as the baseline for rank changes.
+ * Returns null when there is no meaningful baseline (nobody had scored before that turn).
+ */
+export function eventsBeforeLastTurn(events: readonly ScoreEvent[]): ScoreEvent[] | null {
+  let last: ScoreEvent | null = null;
+  for (const e of events) if (!last || e.at >= last.at) last = e;
+  if (!last) return null;
+  const before = events.filter((e) => e.turnId !== last.turnId);
+  return before.some((e) => e.points !== 0) ? before : null;
+}
+
 export function attachPrevRanks(current: Standing[], previous: readonly Standing[]): Standing[] {
   const prev = new Map(previous.map((s) => [s.teamId, s.rank]));
   return current.map((s) => ({ ...s, prevRank: prev.get(s.teamId) ?? null }));

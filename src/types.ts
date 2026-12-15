@@ -127,7 +127,7 @@ export interface GameConfig {
     flyOutMs: number;
   };
   deck: { seed: number; shuffleOptions: boolean; stackSize: number };
-  ranking: { tieBreakerLabel: string; rankChangeWindowMs: number };
+  ranking: { tieBreakerLabel: string };
   leaderboard: { pollMs: number; simulateOtherTeams: boolean; seedDemoHistory: boolean };
   /** Cat photo id per mascot mood. */
   mascot: Record<'happy' | 'excited' | 'confused' | 'sleepy' | 'panic', string>;

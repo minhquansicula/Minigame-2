@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { attachPrevRanks, computeStandings, type Standing } from '../engine/ranking';
+import { attachPrevRanks, computeStandings, eventsBeforeLastTurn, type Standing } from '../engine/ranking';
 import { periodStart, type Period } from '../engine/stats';
 import { useGame } from '../stores/game';
 import type { GameConfig, ScoreEvent } from '../types';
@@ -8,11 +8,10 @@ export function standingsFor(config: GameConfig, events: readonly ScoreEvent[], 
   const from = periodStart(period, now);
   const base = { from, startingScore: config.startingScore };
   const current = computeStandings(config.teams, events, base);
-  const previous = computeStandings(config.teams, events, {
-    ...base,
-    until: now - config.ranking.rankChangeWindowMs,
-  });
-  return attachPrevRanks(current, previous);
+  // Rank change = movement caused by the most recent turn. No baseline yet → no arrows.
+  const before = eventsBeforeLastTurn(events);
+  if (!before) return current;
+  return attachPrevRanks(current, computeStandings(config.teams, before, base));
 }
 
 /** Synchronous standings for small widgets that read local state directly. */

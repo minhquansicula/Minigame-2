@@ -245,7 +245,7 @@ function RankTable({
           })}
         </tbody>
       </table>
-      <p className="border-t border-line px-5 py-2.5 text-xs text-muted">Thay đổi so với 1 giờ trước.</p>
+      <p className="border-t border-line px-5 py-2.5 text-xs text-muted">Thay đổi so với trước lượt vừa chơi.</p>
     </div>
   );
 }
