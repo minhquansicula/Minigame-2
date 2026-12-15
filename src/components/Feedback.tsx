@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { sound } from '../audio';
 import { useUi } from '../stores/ui';
 import { Icon } from './Icon';
 import { Mascot, type MascotMood } from './Mascot';
@@ -82,6 +83,11 @@ export function Toasts() {
   const dismiss = useUi((s) => s.dismissToast);
   const reduce = useReducedMotion();
   const showConfetti = !reduce && toasts.some((t) => t.confetti);
+  // Rank toasts have their own fanfare; plain notices get a small pop.
+  const latest = toasts[toasts.length - 1];
+  useEffect(() => {
+    if (latest?.tone === 'info') sound('toast');
+  }, [latest?.id, latest?.tone]);
   return (
     <>
       <div

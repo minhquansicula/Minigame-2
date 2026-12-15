@@ -2,6 +2,7 @@
 
 export type Theme = 'dark' | 'light';
 const THEME_KEY = 'quet60:theme:v1';
+const MUTE_KEY = 'quet60:audio:v1';
 
 export interface Toast {
   id: number;
@@ -12,8 +13,11 @@ export interface Toast {
 
 interface UiState {
   theme: Theme;
+  /** Sound on/off, remembered across reloads. */
+  muted: boolean;
   toasts: Toast[];
   setTheme: (t: Theme) => void;
+  toggleMuted: () => void;
   pushToast: (t: Omit<Toast, 'id'>) => void;
   dismissToast: (id: number) => void;
 }
@@ -28,10 +32,19 @@ function readTheme(): Theme {
   return 'light';
 }
 
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === 'muted';
+  } catch {
+    return false;
+  }
+}
+
 let toastId = 0;
 
 export const useUi = create<UiState>()((set) => ({
   theme: typeof document === 'undefined' ? 'light' : readTheme(),
+  muted: typeof document === 'undefined' ? false : readMuted(),
   toasts: [],
   setTheme: (theme) => {
     try {
@@ -43,6 +56,16 @@ export const useUi = create<UiState>()((set) => ({
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1B1233' : '#FFF6E5');
     set({ theme });
   },
+  toggleMuted: () =>
+    set((s) => {
+      const muted = !s.muted;
+      try {
+        localStorage.setItem(MUTE_KEY, muted ? 'muted' : 'on');
+      } catch {
+        // Storage may be unavailable; mute still applies for this session.
+      }
+      return { muted };
+    }),
   pushToast: (t) => {
     const id = ++toastId;
     set((s) => ({ toasts: [...s.toasts.slice(-2), { ...t, id }] }));

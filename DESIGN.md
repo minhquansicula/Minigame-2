@@ -1,4 +1,4 @@
-﻿# DESIGN – UI/UX cho Chơi, Xếp hạng, Nhóm tôi
+# DESIGN – UI/UX cho Chơi, Xếp hạng, Nhóm tôi
 
 Bổ sung cho `docs/requirements.md`. Ưu tiên cảm giác chuyển động hơn số lượng hiệu ứng.
 
@@ -55,3 +55,12 @@ Tổng quan (hạng, tổng điểm, còn bao nhiêu điểm để lên hạng +
 ## Trạng thái chung
 
 Skeleton shimmer khi tải, banner lỗi mạng có "Thử lại" và giữ dữ liệu cũ, trạng thái rỗng có mascot + nút hành động, toast 3 giây khi đổi hạng (confetti khi lên hạng). `prefers-reduced-motion`: giảm xoay, tắt confetti, blob và hiệu ứng đếm số.
+
+## Âm thanh
+
+Toàn bộ SFX và nhạc nền được tổng hợp bằng Web Audio API (src/audio/), không có file âm thanh, không lo bản quyền, chạy offline. Cấu hình ở GameConfig.audio (bật/tắt, âm lượng nhạc 30% / SFX 75%, nhạc theo màn, sự kiện -> SFX).
+
+- Nhạc: lobby 100 BPM (marimba + clap) ở màn chọn nhóm; play 124 BPM khi đang chơi, thêm lớp hi-hat 16th + tick khi còn ≤ 10 giây; chill 78 BPM ở Xếp hạng / Điểm nhóm / Câu hỏi. Chuyển nhạc có crossfade 0,6 giây.
+- SFX < 0,5 giây: tap, grab, skip, accept, priority, undo, flip, select, correct, incorrect, count, go, finalTick (5 giây cuối), timeUp, jingle, fanfare, rankDown, toast.
+- Âm thanh chỉ phản ứng theo trạng thái store đã ghi, không bao giờ ảnh hưởng điểm.
+- Trình duyệt chặn autoplay: mở khoá ở thao tác đầu tiên (bấm hoặc gõ phím). Nút loa ở thanh điều hướng và thanh trên khi đang chơi; phím M để tắt nhanh; lưu ở localStorage (quet60:audio:v1).

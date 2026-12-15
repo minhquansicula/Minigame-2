@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { sound } from '../../audio';
 import { CountUp } from '../../components/CountUp';
 import { Icon } from '../../components/Icon';
 import { Mascot } from '../../components/Mascot';
@@ -188,6 +189,11 @@ export function Countdown({ steps, stepMs, onDone }: { steps: number; stepMs: nu
     const t = window.setTimeout(() => setN((v) => v - 1), n === 0 ? stepMs * 0.8 : stepMs);
     return () => window.clearTimeout(t);
   }, [n, stepMs, onDone]);
+  // 3 rising ticks, then an impact + whoosh on "QUẸT!".
+  useEffect(() => {
+    if (n > 0) sound('count', steps - n);
+    else if (n === 0) sound('go');
+  }, [n, steps]);
   const label = n > 0 ? String(n) : 'QUẸT!';
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-bg/70 backdrop-blur-md" role="status" aria-live="assertive">

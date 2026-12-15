@@ -1,6 +1,7 @@
 ﻿import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { memo, useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { CategoryArt } from '../../components/CategoryArt';
+import { sound } from '../../audio';
 import { catSrc } from '../../data/cats';
 import { potentialReward } from '../../engine/scoring';
 import type { Category, GameConfig, Question } from '../../types';
@@ -209,6 +210,7 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
     x.stop();
     y.stop();
     onActiveChange(true);
+    sound('grab');
     drag.current = {
       id: e.pointerId,
       sx: e.clientX - x.get(),

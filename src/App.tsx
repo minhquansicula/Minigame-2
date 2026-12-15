@@ -1,5 +1,7 @@
 ﻿import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
+import { sound } from './audio';
+import { useAudioDirector } from './audio/useAudioDirector';
 import { AppShell } from './components/AppShell';
 import { AdminScreen } from './features/admin/AdminScreen';
 import { Toasts } from './components/Feedback';
@@ -45,8 +47,13 @@ function useRankWatcher() {
     last.current = { teamId, rank };
     // Switching the watched team is not a rank change.
     if (!prev || prev.teamId !== teamId || prev.rank === rank) return;
-    if (rank < prev.rank) push({ tone: 'up', message: `${name} lên hạng ${rank}`, confetti: true });
-    else push({ tone: 'down', message: `${name} xuống hạng ${rank}` });
+    if (rank < prev.rank) {
+      push({ tone: 'up', message: `${name} lên hạng ${rank}`, confetti: true });
+      sound('rankUp');
+    } else {
+      push({ tone: 'down', message: `${name} xuống hạng ${rank}` });
+      sound('rankDown');
+    }
   }, [rank, teamId, name, push]);
 }
 
@@ -55,6 +62,7 @@ export function App() {
   const reduce = useReducedMotion();
   useTurnTicker();
   useRankWatcher();
+  useAudioDirector(route.name);
 
   useEffect(() => {
     useGame.getState().ensureDemoData();

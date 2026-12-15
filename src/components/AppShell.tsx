@@ -1,4 +1,4 @@
-﻿import { motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useRef, type ReactNode } from 'react';
 import { CATS, catSrc } from '../data/cats';
 import { routeHref, type RouteName } from '../hooks/useHashRoute';
@@ -25,6 +25,24 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       className={`glass grid size-11 place-items-center rounded-full text-fg transition-transform duration-150 active:scale-92 ${className}`}
     >
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
+    </button>
+  );
+}
+
+export function SoundToggle({ className = '' }: { className?: string }) {
+  const muted = useUi((s) => s.muted);
+  const toggle = useUi((s) => s.toggleMuted);
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={!muted}
+      aria-keyshortcuts="M"
+      aria-label={muted ? 'Bật âm thanh (phím M)' : 'Tắt âm thanh (phím M)'}
+      title={muted ? 'Bật âm thanh (M)' : 'Tắt âm thanh (M)'}
+      className={`glass grid size-11 place-items-center rounded-full text-fg transition-transform duration-150 active:scale-92 ${muted ? 'opacity-60' : ''} ${className}`}
+    >
+      <Icon name={muted ? 'volumeOff' : 'volume'} size={20} />
     </button>
   );
 }
@@ -175,6 +193,7 @@ function Nav({ current }: { current: RouteName }) {
           </div>
           <NavLinks current={current} variant="top" />
           <div className="flex items-center justify-end gap-2">
+            <SoundToggle />
             <CreditsButton />
             <ThemeToggle />
           </div>
@@ -232,6 +251,7 @@ export function ScreenHeader({ title, subtitle, right }: { title: string; subtit
       </div>
       <div className="flex shrink-0 items-center gap-2 lg:hidden">
         {right}
+        <SoundToggle />
         <CreditsButton />
         <ThemeToggle />
       </div>

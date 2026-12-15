@@ -1,4 +1,4 @@
-﻿import { motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Icon, type IconName } from '../../components/Icon';
 import type { SwipeDir } from './SwipeDeck';
 
@@ -79,7 +79,7 @@ function RoundButton({
  */
 export function ActionBar(p: ActionBarProps) {
   return (
-    <div className="flex items-end justify-center gap-5 sm:gap-7 short:contents lg:contents">
+    <div data-sfx="off" className="flex items-end justify-center gap-5 sm:gap-7 short:contents lg:contents">
       <div className="flex items-end gap-5 sm:gap-7 short:col-start-1 short:row-start-1 short:flex-col-reverse short:items-center short:gap-4 lg:col-start-1 lg:row-start-1 lg:flex-col-reverse lg:items-center lg:gap-6 lg:justify-self-end">
         <RoundButton
           icon="undo"

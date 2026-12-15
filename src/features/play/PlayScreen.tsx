@@ -1,5 +1,6 @@
 ﻿import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SoundToggle } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { Icon } from '../../components/Icon';
 import { TeamAvatar } from '../../components/TeamAvatar';
@@ -287,6 +288,8 @@ export function PlayScreen() {
             >
               <Icon name={phase === 'paused' ? 'play' : 'pause'} size={18} />
             </button>
+            {/* Navigation is hidden during a turn, so the mute button lives here too. */}
+            <SoundToggle />
           </div>
         </header>
 

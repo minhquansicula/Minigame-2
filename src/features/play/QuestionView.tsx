@@ -1,4 +1,4 @@
-﻿import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { optionLabel, resolveOptions } from '../../engine/deck';
 import { basePoints } from '../../engine/scoring';
 import type { Feedback } from '../../stores/game';
@@ -54,7 +54,7 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
           <p className="mt-2 font-display text-2xl leading-snug font-extrabold text-pretty sm:text-3xl lg:text-[44px] lg:leading-[1.15]">{question.question}</p>
         </div>
 
-        <div className={`grid gap-2.5 lg:gap-4 ${isTf ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-2'}`} role="group" aria-label="Các phương án trả lời">
+        <div className={`grid gap-2.5 lg:gap-4 ${isTf ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-2'}`} role="group" data-sfx="off" aria-label="Các phương án trả lời">
           {options.map((o, i) => {
             const chosen = feedback?.selectedIds.includes(o.id) ?? false;
             const isCorrect = feedback?.correctIds.includes(o.id) ?? false;

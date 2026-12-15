@@ -31,6 +31,8 @@ const PATHS = {
   copy: 'M9 9h10v10H9V9Zm-4 6V5h10',
   trash: 'M5 7h14m-9 0V4h4v3m-7 0 1 13h8l1-13',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  volume: 'M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+  volumeOff: 'M4 9v6h4l5 4V5L8 9H4Zm12 .5 5 5m0-5-5 5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

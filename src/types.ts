@@ -91,6 +91,44 @@ export interface ScoreLine {
   points: number;
 }
 
+export type AudioEvent =
+  | 'tap'
+  | 'grab'
+  | 'skip'
+  | 'accept'
+  | 'priority'
+  | 'undo'
+  | 'flip'
+  | 'select'
+  | 'correct'
+  | 'incorrect'
+  | 'count'
+  | 'go'
+  | 'finalTick'
+  | 'timeUp'
+  | 'turnEnd'
+  | 'rankUp'
+  | 'rankDown'
+  | 'toast';
+
+export type MusicContext = 'lobby' | 'play' | 'board';
+
+export interface AudioConfig {
+  enabled: boolean;
+  /** 0..1 */
+  musicVolume: number;
+  /** 0..1 */
+  sfxVolume: number;
+  /** Background loop per screen context; null = silence. Values are track ids from src/audio/music.ts. */
+  music: Record<MusicContext, 'lobby' | 'play' | 'chill' | null>;
+  /** Add the tense layer to the music below this much remaining time. */
+  tenseAtMs: number;
+  /** Tick every second below this much remaining time. */
+  finalTickFromMs: number;
+  /** Event -> sound recipe id (src/audio/sfx.ts); null disables that sound. */
+  events: Record<AudioEvent, string | null>;
+}
+
 export interface GameConfig {
   id: Id;
   presetName: string;
@@ -129,6 +167,7 @@ export interface GameConfig {
   deck: { seed: number; shuffleOptions: boolean; stackSize: number };
   ranking: { tieBreakerLabel: string };
   leaderboard: { pollMs: number; simulateOtherTeams: boolean; seedDemoHistory: boolean };
+  audio: AudioConfig;
   /** Cat photo id per mascot mood. */
   mascot: Record<'happy' | 'excited' | 'confused' | 'sleepy' | 'panic', string>;
   /** Meme cat photos shown with answer feedback (one is picked at random). */
