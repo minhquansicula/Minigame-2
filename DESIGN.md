@@ -1,0 +1,51 @@
+# DESIGN – UI/UX cho Chơi, Xếp hạng, Nhóm tôi
+
+Bổ sung cho `docs/requirements.md`. Ưu tiên cảm giác chuyển động hơn số lượng hiệu ứng.
+
+## Token
+
+| Token | Giá trị |
+| --- | --- |
+| Nền tối | `#0F0F1A → #1B1B2F` + blob mờ trôi chậm |
+| Nền sáng | `#FFF5F7 → #F3E8FF` |
+| Trả lời / Thích | `--like #2ED47A` |
+| Bỏ qua | `--nope #FF4B6E` |
+| Ưu tiên | `--prio #3B9DFF` |
+| Hoàn tác | `--undo #F5A524` |
+| Huy chương | vàng `#FFC83D`, bạc `#C9D1E0`, đồng `#E39A5C` |
+| Bo góc | card 28px, panel 24px, control 12–16px |
+| Font | Be Vietnam Pro 400–800 (đóng gói local), số dùng `tabular-nums` |
+
+Theme đổi bằng `data-theme` trên `<html>` (xem `src/styles.css`).
+
+## Thiết bị
+
+- Nhận diện theo khả năng: variant `mouse:` = `(hover: hover) and (pointer: fine)`, `touch:` = `(hover: none) and (pointer: coarse)`, `short:` = điện thoại ngang.
+- Mobile: tab dưới 3 mục, chừa `safe-area-inset-bottom`. Laptop ≥1024px: sidebar trái. Điện thoại ngang: rail dọc, nút hai bên thẻ.
+- Dùng `100dvh`. Chuyển màn: fade + trượt 10px, 220ms.
+
+## Màn Chơi
+
+- Thẻ rộng tối đa 420px, tỉ lệ 3:4, luôn vừa vùng hiển thị (container query `.card-frame`).
+- Chồng 3 thẻ: scale 1 / 0.95 / 0.90, lệch 14px. Thẻ sau không lộ nội dung câu hỏi.
+- Kéo 1:1 bằng `translate3d`, xoay `dx × 0.06` (tối đa ±15°) quanh 50% 90%.
+- Commit khi kéo > 35% chiều rộng (lên: > 22% chiều cao) hoặc vận tốc > 0.6 px/ms; bay đi 340ms `cubic-bezier(.2,.8,.2,1)`; không đạt thì spring về.
+- Nhãn đóng dấu + lớp màu đổi opacity theo khoảng kéo; `navigator.vibrate(10)` khi vượt ngưỡng.
+- Nút: Hoàn tác (nhỏ), Bỏ qua (lớn), Ưu tiên (nhỏ), Trả lời (lớn). Nhấn 0.92, hover 1.08 chỉ khi có chuột.
+- Phím: ← bỏ qua, → trả lời, ↑ ưu tiên, Z/Backspace hoàn tác, A–D/1–4 chọn đáp án, Space tạm dừng.
+
+## Màn Xếp hạng
+
+- Podium Top 3 (2 – 1 – 3), cột mọc lần lượt 80ms, điểm đếm từ 0.
+- Mobile: danh sách từ hạng 4. Laptop: bảng đầy đủ (Hạng, Nhóm, Thành viên, Điểm, Thay đổi) + panel nhóm tôi bên phải.
+- Nhóm tôi: viền accent, nhãn "Nhóm bạn", hàng ghim phía trên tab bar khi hàng thật khuất, nút "Cuộn đến nhóm tôi".
+- Đổi hạng: FLIP (`layout="position"`), nháy 600ms, mũi tên + chữ (không chỉ màu). Thay đổi tính so với 1 giờ trước.
+- Đồng hạng: nhóm đạt mức điểm đó sớm hơn xếp trên; trùng hoàn toàn thì cùng hạng.
+
+## Màn Nhóm tôi
+
+Tổng quan (hạng, tổng điểm, còn bao nhiêu điểm để lên hạng + thanh tiến độ) → chỉ số nhanh (hôm nay, chuỗi ngày, số lượt) → biểu đồ 7/30 ngày → đóng góp thành viên → lịch sử theo ngày. Laptop chia 2 cột.
+
+## Trạng thái chung
+
+Skeleton shimmer khi tải, banner lỗi mạng có "Thử lại" và giữ dữ liệu cũ, trạng thái rỗng có mascot + nút hành động, toast 3 giây khi đổi hạng (confetti khi lên hạng). `prefers-reduced-motion`: giảm xoay, tắt confetti, blob và hiệu ứng đếm số.

@@ -1,0 +1,114 @@
+import { motion, useReducedMotion } from 'motion/react';
+import { optionLabel, resolveOptions } from '../../engine/deck';
+import { basePoints } from '../../engine/scoring';
+import type { Feedback } from '../../stores/game';
+import type { GameConfig, Id, Question } from '../../types';
+import { Icon } from '../../components/Icon';
+
+interface QuestionViewProps {
+  question: Question;
+  optionOrder: Id[];
+  config: GameConfig;
+  priority: boolean;
+  feedback: Feedback | null;
+  locked: boolean;
+  onAnswer: (optionId: Id) => void;
+}
+
+export function QuestionView({ question, optionOrder, config, priority, feedback, locked, onAnswer }: QuestionViewProps) {
+  const reduce = useReducedMotion();
+  const category = config.categories.find((c) => c.id === question.categoryId);
+  const options = resolveOptions(question, optionOrder.length ? optionOrder : question.options.map((o) => o.id));
+  const reward = basePoints(question, config) * (priority ? config.priority.multiplier : 1);
+  const isTf = question.type === 'true-false';
+
+  return (
+    <motion.section
+      aria-labelledby="question-title"
+      initial={reduce ? { opacity: 0 } : { opacity: 0, rotateY: -14, scale: 0.96 }}
+      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+      className="glass relative mx-auto flex max-h-full w-full max-w-[560px] flex-col overflow-hidden rounded-card shadow-lift"
+      style={{ transformPerspective: 1200 }}
+    >
+      <div
+        className="h-1.5 w-full shrink-0"
+        style={{ background: `linear-gradient(90deg, ${category?.gradient[0]}, ${category?.gradient[1]})` }}
+      />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-5 sm:p-7">
+        <div className="flex flex-wrap items-center gap-2">
+          {category ? (
+            <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">{category.label}</span>
+          ) : null}
+          <span
+            className={`num rounded-full px-3 py-1 text-xs font-bold ${priority ? 'bg-prio text-white' : 'bg-like/15 text-like'}`}
+          >
+            +{reward}
+            {priority ? ` · ${config.labels.priority} ×${config.priority.multiplier}` : ''}
+          </span>
+        </div>
+        <div>
+          <h2 id="question-title" className="text-sm font-bold tracking-wide text-muted uppercase">
+            {question.title}
+          </h2>
+          <p className="mt-2 text-xl leading-snug font-bold text-pretty sm:text-2xl">{question.question}</p>
+        </div>
+
+        <div className={`grid gap-2.5 ${isTf ? 'grid-cols-2' : 'grid-cols-1'}`} role="group" aria-label="Các phương án trả lời">
+          {options.map((o, i) => {
+            const chosen = feedback?.selectedIds.includes(o.id) ?? false;
+            const isCorrect = feedback?.correctIds.includes(o.id) ?? false;
+            const state = !feedback ? 'idle' : isCorrect ? 'correct' : chosen ? 'wrong' : 'dim';
+            const tone =
+              state === 'correct'
+                ? 'border-like bg-like/20 text-fg'
+                : state === 'wrong'
+                  ? 'border-nope bg-nope/20 text-fg'
+                  : state === 'dim'
+                    ? 'border-line opacity-50'
+                    : 'border-line bg-surface hover:bg-surface-2 hover:border-accent/50';
+            const key = isTf ? (i === 0 ? 'Đ' : 'S') : optionLabel(i);
+            return (
+              <motion.button
+                key={o.id}
+                type="button"
+                disabled={locked || Boolean(feedback)}
+                onClick={() => onAnswer(o.id)}
+                aria-keyshortcuts={isTf ? String(i + 1) : `${optionLabel(i)} ${i + 1}`}
+                whileTap={locked || feedback ? undefined : { scale: 0.97 }}
+                animate={state === 'wrong' && !reduce ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
+                transition={{ duration: 0.36 }}
+                className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-[background-color,border-color,opacity] duration-150 disabled:cursor-default ${tone} ${
+                  isTf ? 'justify-center text-lg font-extrabold' : ''
+                }`}
+              >
+                {!isTf ? (
+                  <span
+                    className={`num grid size-8 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${
+                      state === 'correct' ? 'bg-like text-white' : state === 'wrong' ? 'bg-nope text-white' : 'bg-surface-2'
+                    }`}
+                  >
+                    {key}
+                  </span>
+                ) : null}
+                <span className="min-w-0 flex-1 break-words">{o.text}</span>
+                {state === 'correct' ? <Icon name="check" className="shrink-0 text-like" /> : null}
+                {state === 'wrong' ? <Icon name="x" className="shrink-0 text-nope" /> : null}
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {feedback && question.explanation ? (
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted"
+          >
+            {question.explanation}
+          </motion.p>
+        ) : null}
+      </div>
+    </motion.section>
+  );
+}

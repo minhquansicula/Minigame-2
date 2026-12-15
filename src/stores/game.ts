@@ -1,0 +1,338 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { defaultConfig } from '../config/preset';
+import { sampleQuestions } from '../data/questions';
+import { generateDemoHistory, simulateLiveEvents } from '../data/demo';
+import { buildDeck, countAvailable, orderOptions } from '../engine/deck';
+import { canTransition, isActivePhase, type TurnPhase } from '../engine/machine';
+import { scoreAnswer, skipPoints, type AnswerResult } from '../engine/scoring';
+import { idleClock, isExpired, pauseClock, resumeClock, startClock, type TurnClock } from '../engine/timer';
+import { createRng, pick } from '../engine/random';
+import type { GameConfig, Id, Question, ScoreEvent } from '../types';
+
+export interface Feedback extends AnswerResult {
+  questionId: Id;
+  selectedIds: Id[];
+  correctIds: Id[];
+  message: string;
+  priority: boolean;
+}
+
+export interface TurnStats {
+  correct: number;
+  incorrect: number;
+  skipped: number;
+  points: number;
+}
+
+export interface TurnState {
+  id: Id;
+  phase: TurnPhase;
+  resumePhase: TurnPhase | null;
+  clock: TurnClock;
+  deckIds: Id[];
+  cursor: number;
+  optionOrder: Id[];
+  priority: boolean;
+  priorityUsed: number;
+  undoUsed: number;
+  /** Cursor of the most recent skip; undo is only allowed for the card skipped last. */
+  lastSkipCursor: number | null;
+  feedback: Feedback | null;
+  answeredIds: Id[];
+  stats: TurnStats;
+  endReason: 'time' | 'deck' | null;
+}
+
+interface GameState {
+  config: GameConfig;
+  questions: Question[];
+  events: ScoreEvent[];
+  usedQuestionIds: Id[];
+  turnSeq: number;
+  demoSeeded: boolean;
+  turn: TurnState;
+
+  ensureDemoData: (now?: number) => void;
+  startCountdown: () => boolean;
+  beginTurn: (now?: number) => void;
+  skip: (now?: number) => boolean;
+  undoSkip: (now?: number) => boolean;
+  accept: (priority: boolean, now?: number) => boolean;
+  answer: (selectedIds: Id[], now?: number) => Feedback | null;
+  advance: (now?: number) => void;
+  tick: (now?: number) => void;
+  pause: (now?: number) => void;
+  resume: (now?: number) => void;
+  newTurn: () => void;
+  reuseQuestionBank: () => void;
+  simulateLive: (now?: number) => void;
+  recover: (now?: number) => void;
+}
+
+const emptyStats: TurnStats = { correct: 0, incorrect: 0, skipped: 0, points: 0 };
+
+function freshTurn(seq: number): TurnState {
+  return {
+    id: `turn-${Date.now().toString(36)}-${seq}`,
+    phase: 'intro',
+    resumePhase: null,
+    clock: idleClock,
+    deckIds: [],
+    cursor: 0,
+    optionOrder: [],
+    priority: false,
+    priorityUsed: 0,
+    undoUsed: 0,
+    lastSkipCursor: null,
+    feedback: null,
+    answeredIds: [],
+    stats: emptyStats,
+    endReason: null,
+  };
+}
+
+let eventSeq = 0;
+const eventId = (now: number) => `ev-${now.toString(36)}-${(eventSeq++).toString(36)}`;
+const liveRng = createRng(Date.now() & 0xffff);
+
+export const useGame = create<GameState>()(
+  persist(
+    (set, get) => {
+      const go = (to: TurnPhase, patch: Partial<TurnState> = {}) => {
+        const { turn } = get();
+        if (!canTransition(turn.phase, to)) return false;
+        set({ turn: { ...turn, ...patch, phase: to } });
+        return true;
+      };
+
+      const endTurn = (reason: 'time' | 'deck') => {
+        const { turn } = get();
+        if (turn.phase === 'summary' || !canTransition(turn.phase, 'summary')) return;
+        set({
+          turn: { ...turn, phase: 'summary', endReason: reason, clock: idleClock, resumePhase: null },
+        });
+      };
+
+      const record = (e: Omit<ScoreEvent, 'id' | 'teamId' | 'memberId' | 'turnId'>, now: number) => {
+        const { config, turn } = get();
+        const event: ScoreEvent = {
+          ...e,
+          id: eventId(now),
+          teamId: config.session.myTeamId,
+          memberId: config.session.myMemberId,
+          turnId: turn.id,
+        };
+        set((s) => ({ events: [...s.events, event] }));
+      };
+
+      return {
+        config: defaultConfig,
+        questions: sampleQuestions,
+        events: [],
+        usedQuestionIds: [],
+        turnSeq: 0,
+        demoSeeded: false,
+        turn: freshTurn(0),
+
+        ensureDemoData: (now = Date.now()) => {
+          if (get().demoSeeded) return;
+          const history = generateDemoHistory(get().config, now);
+          set((s) => ({ demoSeeded: true, events: [...history, ...s.events].sort((a, b) => a.at - b.at) }));
+        },
+
+        startCountdown: () => {
+          const { questions, usedQuestionIds, config, turnSeq } = get();
+          if (countAvailable(questions, usedQuestionIds) === 0) return false;
+          const deckIds = buildDeck(questions, { seed: config.deck.seed + turnSeq, excludeIds: usedQuestionIds });
+          return go('countdown', { deckIds, cursor: 0 });
+        },
+
+        beginTurn: (now = Date.now()) => {
+          const { config } = get();
+          go('preview', { clock: startClock(now, config.turn.durationMs) });
+        },
+
+        skip: (now = Date.now()) => {
+          const { turn, config } = get();
+          if (turn.phase !== 'preview') return false;
+          if (isExpired(turn.clock, now)) {
+            endTurn('time');
+            return false;
+          }
+          const points = skipPoints(config);
+          record({ action: 'skip', points, at: now, questionId: turn.deckIds[turn.cursor] }, now);
+          const cursor = turn.cursor + 1;
+          set({
+            turn: {
+              ...turn,
+              cursor,
+              priority: false,
+              lastSkipCursor: turn.cursor,
+              stats: { ...turn.stats, skipped: turn.stats.skipped + 1, points: turn.stats.points + points },
+            },
+          });
+          if (cursor >= turn.deckIds.length) endTurn('deck');
+          return true;
+        },
+
+        undoSkip: (now = Date.now()) => {
+          const { turn, config } = get();
+          if (turn.phase !== 'preview' || !config.undo.enabled) return false;
+          if (turn.undoUsed >= config.undo.maxPerTurn) return false;
+          if (turn.lastSkipCursor === null || turn.lastSkipCursor !== turn.cursor - 1) return false;
+          if (isExpired(turn.clock, now)) return false;
+          const refund = -skipPoints(config);
+          // The ledger is append-only: undo adds a reversing entry instead of deleting the skip.
+          record({ action: 'undo-skip', points: refund, at: now, questionId: turn.deckIds[turn.lastSkipCursor] }, now);
+          set({
+            turn: {
+              ...turn,
+              cursor: turn.lastSkipCursor,
+              lastSkipCursor: null,
+              undoUsed: turn.undoUsed + 1,
+              stats: { ...turn.stats, skipped: turn.stats.skipped - 1, points: turn.stats.points + refund },
+            },
+          });
+          return true;
+        },
+
+        accept: (priority, now = Date.now()) => {
+          const { turn, config, questions } = get();
+          if (turn.phase !== 'preview') return false;
+          if (isExpired(turn.clock, now)) {
+            endTurn('time');
+            return false;
+          }
+          const usePriority = priority && config.priority.enabled && turn.priorityUsed < config.priority.maxPerTurn;
+          if (priority && !usePriority) return false;
+          const q = questions.find((x) => x.id === turn.deckIds[turn.cursor]);
+          if (!q) return false;
+          return go('question', {
+            priority: usePriority,
+            priorityUsed: turn.priorityUsed + (usePriority ? 1 : 0),
+            optionOrder: orderOptions(q, config.deck.seed + get().turnSeq, config.deck.shuffleOptions),
+            lastSkipCursor: null,
+          });
+        },
+
+        answer: (selectedIds, now = Date.now()) => {
+          const { turn, config, questions } = get();
+          if (turn.phase !== 'question') return null;
+          if (isExpired(turn.clock, now)) {
+            endTurn('time');
+            return null;
+          }
+          const q = questions.find((x) => x.id === turn.deckIds[turn.cursor]);
+          if (!q || turn.answeredIds.includes(q.id)) return null;
+          const result = scoreAnswer(q, selectedIds, config, turn.priority);
+          const messages = result.correct ? config.labels.correct : config.labels.incorrect;
+          const feedback: Feedback = {
+            ...result,
+            questionId: q.id,
+            selectedIds,
+            correctIds: q.correctOptionIds,
+            message: messages.length ? pick(messages, Math.random) : '',
+            priority: turn.priority,
+          };
+          record(
+            { action: result.correct ? 'correct' : 'incorrect', points: result.total, at: now, questionId: q.id, priority: turn.priority },
+            now,
+          );
+          set((s) => ({
+            usedQuestionIds: s.usedQuestionIds.includes(q.id) ? s.usedQuestionIds : [...s.usedQuestionIds, q.id],
+          }));
+          go('feedback', {
+            feedback,
+            answeredIds: [...turn.answeredIds, q.id],
+            stats: {
+              ...turn.stats,
+              correct: turn.stats.correct + (result.correct ? 1 : 0),
+              incorrect: turn.stats.incorrect + (result.correct ? 0 : 1),
+              points: turn.stats.points + result.total,
+            },
+          });
+          return feedback;
+        },
+
+        advance: (now = Date.now()) => {
+          const { turn } = get();
+          if (turn.phase !== 'feedback') return;
+          if (isExpired(turn.clock, now)) return endTurn('time');
+          const cursor = turn.cursor + 1;
+          if (cursor >= turn.deckIds.length) {
+            set({ turn: { ...turn, cursor } });
+            return endTurn('deck');
+          }
+          go('preview', { cursor, feedback: null, priority: false, optionOrder: [] });
+        },
+
+        tick: (now = Date.now()) => {
+          const { turn } = get();
+          if (isActivePhase(turn.phase) && isExpired(turn.clock, now)) endTurn('time');
+        },
+
+        pause: (now = Date.now()) => {
+          const { turn } = get();
+          if (!isActivePhase(turn.phase)) return;
+          go('paused', { resumePhase: turn.phase, clock: pauseClock(turn.clock, now) });
+        },
+
+        resume: (now = Date.now()) => {
+          const { turn } = get();
+          if (turn.phase !== 'paused' || !turn.resumePhase) return;
+          go(turn.resumePhase, { resumePhase: null, clock: resumeClock(turn.clock, now) });
+        },
+
+        newTurn: () => {
+          const { turn } = get();
+          if (turn.phase !== 'summary') return;
+          const seq = get().turnSeq + 1;
+          set({ turnSeq: seq, turn: freshTurn(seq) });
+        },
+
+        reuseQuestionBank: () => {
+          if (get().turn.phase !== 'intro') return;
+          set({ usedQuestionIds: [] });
+        },
+
+        simulateLive: (now = Date.now()) => {
+          const { config } = get();
+          if (!config.leaderboard.simulateOtherTeams) return;
+          const live = simulateLiveEvents(config, now, liveRng);
+          if (live.length) set((s) => ({ events: [...s.events, ...live] }));
+        },
+
+        recover: (now = Date.now()) => {
+          const { turn } = get();
+          if (turn.phase === 'countdown') {
+            set({ turn: { ...turn, phase: 'intro' } });
+          } else if (isActivePhase(turn.phase)) {
+            if (isExpired(turn.clock, now)) endTurn('time');
+            // Resume from a paused checkpoint after a refresh instead of silently burning time.
+            else set({ turn: { ...turn, phase: 'paused', resumePhase: turn.phase, clock: pauseClock(turn.clock, now) } });
+          }
+        },
+      };
+    },
+    {
+      name: 'quet60:game:v1',
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({
+        events: s.events,
+        usedQuestionIds: s.usedQuestionIds,
+        turnSeq: s.turnSeq,
+        demoSeeded: s.demoSeeded,
+        turn: s.turn,
+        questions: s.questions,
+      }),
+      onRehydrateStorage: () => (state) => state?.recover(),
+    },
+  ),
+);
+
+export function currentQuestion(s: Pick<GameState, 'questions' | 'turn'>): Question | null {
+  const id = s.turn.deckIds[s.turn.cursor];
+  return id ? (s.questions.find((q) => q.id === id) ?? null) : null;
+}
