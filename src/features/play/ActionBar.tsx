@@ -50,24 +50,25 @@ function RoundButton({
         whileHover={disabled ? undefined : { scale: 1.08 }}
         animate={{ scale: active ? 1.12 : 1 }}
         transition={{ type: 'spring', stiffness: 600, damping: 28 }}
-        className={`glass relative grid ${size} place-items-center rounded-full shadow-soft transition-[background-color,color,opacity] duration-150 disabled:opacity-35`}
+        className={`relative grid ${size} place-items-center rounded-full border-[2.5px] border-ink transition-[background-color,color,opacity] duration-150 disabled:opacity-40`}
         style={{
-          color: active ? '#fff' : color,
-          backgroundColor: active ? color : undefined,
-          boxShadow: big ? `0 10px 30px color-mix(in oklab, ${color} 30%, transparent)` : undefined,
+          // Big actions are solid colour blocks; small ones are white chips with a coloured icon.
+          color: big || active ? '#1d1433' : color,
+          backgroundColor: big || active ? color : 'var(--surface)',
+          boxShadow: big ? '5px 5px 0 var(--ink)' : '3px 3px 0 var(--ink)',
         }}
       >
-        <Icon name={icon} size={big ? 32 : 22} strokeWidth={big ? 2.4 : 2} />
+        <Icon name={icon} size={big ? 34 : 22} strokeWidth={big ? 3 : 2.4} />
         {badge != null ? (
           <span
-            className="num absolute -right-1 -top-1 grid size-5 place-items-center rounded-full text-[11px] font-bold text-white"
+            className="num absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-ink text-[11px] font-extrabold text-[#1d1433]"
             style={{ background: color }}
           >
             {badge}
           </span>
         ) : null}
       </motion.button>
-      <span className="text-[11px] font-semibold text-muted short:hidden">{label}</span>
+      <span className="font-display text-xs font-bold text-fg short:hidden">{label}</span>
     </div>
   );
 }

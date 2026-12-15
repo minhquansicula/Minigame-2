@@ -1,0 +1,128 @@
+{
+  "grumpy": {
+    "file": "grumpy.webp",
+    "title": "Grumpy Cat (14556024763) (cropped).jpg",
+    "author": "Gage Skidmore from Peoria, AZ, United States of America",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grumpy_Cat_(14556024763)_(cropped).jpg"
+  },
+  "grumpy2": {
+    "file": "grumpy2.webp",
+    "title": "Grumpy Cat by Gage Skidmore.jpg",
+    "author": "Gage Skidmore",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grumpy_Cat_by_Gage_Skidmore.jpg"
+  },
+  "blep": {
+    "file": "blep.webp",
+    "title": "Blep (53466522298).jpg",
+    "author": "incommunicado",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blep_(53466522298).jpg"
+  },
+  "longcat": {
+    "file": "longcat.webp",
+    "title": "Cat-with-Paw-Stretching-Out.jpg",
+    "author": "SuperKittyV2",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat-with-Paw-Stretching-Out.jpg"
+  },
+  "yawn": {
+    "file": "yawn.webp",
+    "title": "Cat yawn with exposed teeth and claws.jpg",
+    "author": "DecafPotato",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_yawn_with_exposed_teeth_and_claws.jpg"
+  },
+  "loaf": {
+    "file": "loaf.webp",
+    "title": "Tabby cat in partial loaf position.jpg",
+    "author": "Dot.py",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tabby_cat_in_partial_loaf_position.jpg"
+  },
+  "sleepy": {
+    "file": "sleepy.webp",
+    "title": "Gracie Seyranian the Cat that sleeps funny.jpg",
+    "author": "TyedyeBrody",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gracie_Seyranian_the_Cat_that_sleeps_funny.jpg"
+  },
+  "stare": {
+    "file": "stare.webp",
+    "title": "Close up of cat with orange eyes.jpg",
+    "author": "Aerous",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Close_up_of_cat_with_orange_eyes.jpg"
+  },
+  "kitten": {
+    "file": "kitten.webp",
+    "title": "Cat close-up 2004 b.jpg",
+    "author": "Cayambe",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_close-up_2004_b.jpg"
+  },
+  "box": {
+    "file": "box.webp",
+    "title": "Cats in cardboard boxes Philippines.jpg",
+    "author": "FBenjr123",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cats_in_cardboard_boxes_Philippines.jpg"
+  },
+  "orange": {
+    "file": "orange.webp",
+    "title": "Cat, Standard Orange Tabby.jpg",
+    "author": "Lindsey40186",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat,_Standard_Orange_Tabby.jpg"
+  },
+  "black": {
+    "file": "black.webp",
+    "title": "Yellow-eyed Black Cat.jpg",
+    "author": "Mcheer372",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yellow-eyed_Black_Cat.jpg"
+  },
+  "tuxedo": {
+    "file": "tuxedo.webp",
+    "title": "Bicolor tuxedo cat Matias.jpg",
+    "author": "AlexVaisanen",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bicolor_tuxedo_cat_Matias.jpg"
+  },
+  "siamese": {
+    "file": "siamese.webp",
+    "title": "Siamese cat, female.jpg",
+    "author": "Felinlove",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Siamese_cat,_female.jpg"
+  },
+  "fluffy": {
+    "file": "fluffy.webp",
+    "title": "Persian Cats.jpg",
+    "author": "Dhanushya ravikumar",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Persian_Cats.jpg"
+  },
+  "scottish": {
+    "file": "scottish.webp",
+    "title": "Scottish fold cat named Oreo.jpg",
+    "author": "Victor Grigas",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Scottish_fold_cat_named_Oreo.jpg"
+  },
+  "sphynx": {
+    "file": "sphynx.webp",
+    "title": "Cat Sphynx. Kittens. img 11.jpg",
+    "author": "Dmitry Makeev",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_Sphynx._Kittens._img_11.jpg"
+  },
+  "laptop": {
+    "file": "laptop.webp",
+    "title": "Cat lying on keyboard.jpg",
+    "author": "Breawycker",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_lying_on_keyboard.jpg"
+  }
+}

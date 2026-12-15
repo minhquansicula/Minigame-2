@@ -1,8 +1,14 @@
-# DESIGN – UI/UX cho Chơi, Xếp hạng, Nhóm tôi
+﻿# DESIGN – UI/UX cho Chơi, Xếp hạng, Nhóm tôi
 
 Bổ sung cho `docs/requirements.md`. Ưu tiên cảm giác chuyển động hơn số lượng hiệu ứng.
 
-## Token
+## Phong cách: Cat-meme sticker
+
+Khối màu tươi, viền mực 2.5px, bóng đổ cứng (`--shadow-lift: 5px 5px 0`). Nền kem với họa tiết dấu chân mèo + sticker ảnh mèo trôi nhẹ. Tiêu đề thẻ kiểu caption meme (Anton, chữ trắng viền đen). Font: Baloo 2 (tiêu đề), Be Vietnam Pro (nội dung), Anton (meme), đều có subset tiếng Việt. Chữ trên nền màu sáng dùng màu mực `#1d1433` để đạt 4.5:1. Giao diện sáng là mặc định.
+
+Điều hướng: laptop dùng thanh ngang trên cùng (đã bỏ sidebar trái), mobile dùng tab dưới, điện thoại ngang dùng rail.
+
+## Token (cũ, các màu hành động giữ nguyên)
 
 | Token | Giá trị |
 | --- | --- |

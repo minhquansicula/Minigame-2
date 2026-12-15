@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+﻿import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { AppShell } from './components/AppShell';
 import { Toasts } from './components/Feedback';
@@ -33,17 +33,19 @@ function useTurnTicker() {
 function useRankWatcher() {
   const standings = useStandings('all');
   const myTeamId = useGame((s) => s.config.session.myTeamId);
+  // Only compare ranks once history is loaded, otherwise the first load looks like a rank change.
+  const ready = useGame((s) => s.demoSeeded);
   const push = useUi((s) => s.pushToast);
   const last = useRef<number | null>(null);
   const rank = standings.find((s) => s.teamId === myTeamId)?.rank ?? null;
   useEffect(() => {
-    if (rank === null) return;
+    if (rank === null || !ready) return;
     const prev = last.current;
     last.current = rank;
     if (prev === null || prev === rank) return;
     if (rank < prev) push({ tone: 'up', message: `Nhóm bạn lên hạng ${rank}`, confetti: true });
     else push({ tone: 'down', message: `Nhóm bạn xuống hạng ${rank}` });
-  }, [rank, push]);
+  }, [rank, ready, push]);
 }
 
 export function App() {

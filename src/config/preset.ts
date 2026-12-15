@@ -1,26 +1,27 @@
-import type { GameConfig, Member, Team } from '../types';
+﻿import type { GameConfig, Member, Team } from '../types';
 
 /**
  * Default preset "MLN122 - Quẹt 60 - Nhóm 3".
  * Every value here is a default and can be replaced by an imported preset.
  */
 
-const TEAM_SEED: Array<[string, string]> = [
-  ['1', '#FF8A3D'],
-  ['2', '#3B9DFF'],
-  ['4', '#B26BFF'],
-  ['5', '#2ED47A'],
-  ['6', '#FF4D85'],
-  ['7', '#00C2D1'],
-  ['8', '#F5A524'],
-  ['9', '#8B93FF'],
+const TEAM_SEED: Array<[string, string, string]> = [
+  ['1', '#FF8A3D', 'orange'],
+  ['2', '#3B9DFF', 'tuxedo'],
+  ['4', '#B26BFF', 'siamese'],
+  ['5', '#2ED47A', 'grumpy'],
+  ['6', '#FF4D85', 'blep'],
+  ['7', '#00C2D1', 'black'],
+  ['8', '#F5A524', 'fluffy'],
+  ['9', '#8B93FF', 'sphynx'],
 ];
 
-const teams: Team[] = TEAM_SEED.map(([n, color], i) => ({
+const teams: Team[] = TEAM_SEED.map(([n, color, avatar], i) => ({
   id: `team-${n}`,
   name: `Nhóm ${n}`,
   short: n,
   color,
+  avatar,
   order: i,
   active: true,
 }));
@@ -87,14 +88,16 @@ export const defaultConfig: GameConfig = {
     rankChangeWindowMs: 60 * 60 * 1000,
   },
   leaderboard: { pollMs: 7_000, simulateOtherTeams: true },
+  mascot: { happy: 'blep', excited: 'yawn', confused: 'grumpy', sleepy: 'sleepy', panic: 'stare' },
   labels: {
     skip: 'Bỏ qua',
     accept: 'Trả lời',
     acceptStamp: 'NHẬN KÈO',
     priority: 'Ưu tiên',
     undo: 'Hoàn tác',
-    correct: ['CHUẨN LUÔN!', 'QUÁ MƯỢT!', 'ĐÚNG BÀI!', 'KIẾN THỨC ĐẦY MÌNH!', 'AI CŨNG PHẢI NỂ!'],
+    correct: ['MEOW TUYỆT VỜI!', 'CHUẨN LUÔN!', 'QUÁ MƯỢT!', 'ĐÚNG BÀI!', 'KIẾN THỨC ĐẦY MÌNH!', 'AI CŨNG PHẢI NỂ!'],
     incorrect: [
+      'MÈO ĐƠ LUÔN…',
       'ỦA ALO?',
       'HƠI SAI RỒI NHA!',
       'AI CŨNG CÓ LÚC HALLUCINATION!',
@@ -102,16 +105,16 @@ export const defaultConfig: GameConfig = {
     ],
   },
   categories: [
-    { id: 'employment', label: 'Việc làm', gradient: ['#3B2DBE', '#00B8D9'], art: 'robot' },
-    { id: 'productivity', label: 'Năng suất lao động', gradient: ['#0C7C59', '#B7FF58'], art: 'stopwatch' },
-    { id: 'ownership', label: 'Quan hệ sở hữu', gradient: ['#4B1D8F', '#8257FF'], art: 'vault' },
-    { id: 'distribution', label: 'Quan hệ phân phối', gradient: ['#7A4A00', '#FFD580'], art: 'scale' },
-    { id: 'management', label: 'Quản trị', gradient: ['#8A1538', '#FF5268'], art: 'alarm' },
-    { id: 'revolution', label: 'Cách mạng công nghiệp', gradient: ['#2B3245', '#BFC8E5'], art: 'gear' },
-    { id: 'ai', label: 'Trí tuệ nhân tạo', gradient: ['#1B1464', '#00E5FF'], art: 'brain' },
-    { id: 'education', label: 'Đào tạo lại', gradient: ['#123F7A', '#3B9DFF'], art: 'cap' },
-    { id: 'artpulse', label: 'ArtPulse', gradient: ['#6A0F5C', '#FF4D85'], art: 'studio' },
-    { id: 'labor', label: 'Lao động', gradient: ['#5A2A0C', '#FF8A3D'], art: 'people' },
+    { id: 'employment', label: 'Việc làm', gradient: ['#3B2DBE', '#00B8D9'], art: 'robot', image: 'laptop' },
+    { id: 'productivity', label: 'Năng suất lao động', gradient: ['#0C7C59', '#B7FF58'], art: 'stopwatch', image: 'longcat' },
+    { id: 'ownership', label: 'Quan hệ sở hữu', gradient: ['#4B1D8F', '#8257FF'], art: 'vault', image: 'box' },
+    { id: 'distribution', label: 'Quan hệ phân phối', gradient: ['#7A4A00', '#FFD580'], art: 'scale', image: 'loaf' },
+    { id: 'management', label: 'Quản trị', gradient: ['#8A1538', '#FF5268'], art: 'alarm', image: 'yawn' },
+    { id: 'revolution', label: 'Cách mạng công nghiệp', gradient: ['#2B3245', '#BFC8E5'], art: 'gear', image: 'stare' },
+    { id: 'ai', label: 'Trí tuệ nhân tạo', gradient: ['#1B1464', '#00E5FF'], art: 'brain', image: 'kitten' },
+    { id: 'education', label: 'Đào tạo lại', gradient: ['#123F7A', '#3B9DFF'], art: 'cap', image: 'scottish' },
+    { id: 'artpulse', label: 'ArtPulse', gradient: ['#6A0F5C', '#FF4D85'], art: 'studio', image: 'grumpy2' },
+    { id: 'labor', label: 'Lao động', gradient: ['#5A2A0C', '#FF8A3D'], art: 'people', image: 'sleepy' },
   ],
   difficulties: [
     { id: 'easy', label: 'Dễ', points: 10, order: 1 },

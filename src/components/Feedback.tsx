@@ -40,7 +40,7 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry: ()
       <button
         type="button"
         onClick={onRetry}
-        className="min-h-11 shrink-0 rounded-xl bg-nope px-4 font-semibold text-white transition-transform duration-150 active:scale-95"
+        className="border-2 border-ink min-h-11 shrink-0 rounded-xl bg-nope px-4 font-semibold text-[#1d1433] transition-transform duration-150 active:scale-95"
       >
         Thử lại
       </button>

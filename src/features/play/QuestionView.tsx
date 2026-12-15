@@ -41,7 +41,7 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
             <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">{category.label}</span>
           ) : null}
           <span
-            className={`num rounded-full px-3 py-1 text-xs font-bold ${priority ? 'bg-prio text-white' : 'bg-like/15 text-like'}`}
+            className={`num rounded-full px-3 py-1 text-xs font-bold ${priority ? 'bg-prio text-[#1d1433]' : 'bg-like/15 text-like'}`}
           >
             +{reward}
             {priority ? ` · ${config.labels.priority} ×${config.priority.multiplier}` : ''}
@@ -85,7 +85,7 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
                 {!isTf ? (
                   <span
                     className={`num grid size-8 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${
-                      state === 'correct' ? 'bg-like text-white' : state === 'wrong' ? 'bg-nope text-white' : 'bg-surface-2'
+                      state === 'correct' ? 'bg-like text-[#1d1433]' : state === 'wrong' ? 'bg-nope text-[#1d1433]' : 'bg-surface-2'
                     }`}
                   >
                     {key}

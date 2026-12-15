@@ -44,13 +44,13 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={`relative min-h-11 rounded-full px-4 text-sm font-semibold transition-colors duration-200 ${
-              active ? 'text-white' : 'text-muted hover:text-fg'
+              active ? 'text-[#1d1433]' : 'text-muted hover:text-fg'
             }`}
           >
             {active ? (
               <motion.span
                 layoutId={`${id}-pill`}
-                className="absolute inset-0 rounded-full bg-accent shadow-soft"
+                className="absolute inset-0 rounded-full border-2 border-ink bg-cta"
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               />
             ) : null}

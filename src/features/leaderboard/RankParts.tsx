@@ -27,7 +27,7 @@ export function RankChange({ standing, compact }: { standing: Standing; compact?
 
 export function YouBadge() {
   return (
-    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+    <span className="border-2 border-ink shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#1d1433] uppercase">
       Nhóm bạn
     </span>
   );
@@ -126,13 +126,10 @@ export function Podium({
               initial={reduce ? false : { scaleY: 0 }}
               animate={{ scaleY: 1 }}
               transition={{ delay, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
-              style={{
-                transformOrigin: 'bottom',
-                background: `linear-gradient(180deg, color-mix(in oklab, ${color} 55%, transparent), color-mix(in oklab, ${color} 12%, transparent))`,
-              }}
-              className={`${heights[i]} grid w-full place-items-start justify-center rounded-t-2xl border-x border-t border-white/15 pt-2`}
+              style={{ transformOrigin: 'bottom', background: color }}
+              className={`${heights[i]} grid w-full place-items-start justify-center rounded-t-2xl border-x-[2.5px] border-t-[2.5px] border-ink pt-2 shadow-soft`}
             >
-              <span className="num text-2xl font-extrabold" style={{ color }}>
+              <span className="font-display-num text-3xl font-extrabold text-[#1d1433]">
                 {s.rank}
                 <span className="sr-only"> hạng</span>
               </span>

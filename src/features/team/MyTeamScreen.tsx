@@ -1,11 +1,12 @@
-import { motion } from 'motion/react';
+﻿import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ScreenHeader } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { EmptyState, ErrorBanner, Skeleton } from '../../components/Feedback';
 import { Icon, type IconName } from '../../components/Icon';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { TeamAvatar } from '../../components/TeamAvatar';
+import { CatAvatar, TeamAvatar } from '../../components/TeamAvatar';
+import { catFor } from '../../data/cats';
 import { gapToNext } from '../../engine/ranking';
 import {
   dailySeries,
@@ -125,7 +126,7 @@ export function MyTeamScreen() {
                     <p className="text-sm">
                       {gap.above ? (
                         <>
-                          Còn <span className="num font-extrabold text-accent">{gap.needed}</span> điểm để lên hạng{' '}
+                          Còn <span className="num font-extrabold text-accent-ink">{gap.needed}</span> điểm để lên hạng{' '}
                           {gap.above.rank} <span className="text-muted">(vượt {gap.above.team.name})</span>
                         </>
                       ) : gap.below ? (
@@ -141,7 +142,7 @@ export function MyTeamScreen() {
                 ) : null}
                 <a
                   href={routeHref('play')}
-                  className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-accent to-[#B26BFF] font-bold text-white shadow-lift transition-transform duration-150 active:scale-95"
+                  className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-2xl btn-cta font-bold text-[#1d1433] transition-transform duration-150 active:scale-95"
                 >
                   <Icon name="cards" size={18} /> Chơi tiếp
                 </a>
@@ -204,29 +205,23 @@ export function MyTeamScreen() {
                   return (
                     <li
                       key={c.member.id}
-                      className={`rounded-2xl px-3 py-2.5 ${me ? 'bg-accent/12 ring-1 ring-accent/50' : 'bg-surface'}`}
+                      className={`rounded-2xl border-2 px-3 py-2.5 ${me ? 'border-ink bg-accent/25' : 'border-transparent bg-surface-2'}`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="num w-5 text-center text-sm font-bold text-muted">{i + 1}</span>
-                        <span
-                          aria-hidden="true"
-                          className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
-                          style={{ background: `color-mix(in oklab, ${team.color} ${70 - i * 6}%, #2a2340)` }}
-                        >
-                          {c.member.name.charAt(0)}
-                        </span>
+                        <CatAvatar cat={catFor(c.member.id)} size={38} color={team.color} label={c.member.name} />
                         <span className="min-w-0 flex-1 truncate font-semibold">
                           {c.member.name}
                           {me ? (
-                            <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-white uppercase">Bạn</span>
+                            <span className="border-2 border-ink ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-[#1d1433] uppercase">Bạn</span>
                           ) : null}
                         </span>
                         <CountUp value={c.points} className="font-extrabold" />
                       </div>
-                      <div className="mt-2 flex items-center gap-2 pl-8">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+                      <div className="mt-2 flex items-center gap-2 pl-[66px]">
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-surface">
                           <motion.div
-                            className="h-full w-full origin-left rounded-full"
+                            className="h-full w-full origin-left"
                             style={{ background: team.color }}
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: c.share }}
@@ -251,7 +246,7 @@ export function MyTeamScreen() {
                 title="Chưa có lịch sử"
                 body="Khi nhóm trả lời câu hỏi, từng lượt cộng hoặc trừ điểm sẽ hiện ở đây."
                 action={
-                  <a href={routeHref('play')} className="min-h-11 rounded-xl bg-accent px-5 py-2.5 font-semibold text-white">
+                  <a href={routeHref('play')} className="border-2 border-ink min-h-11 rounded-xl bg-accent px-5 py-2.5 font-semibold text-[#1d1433]">
                     Chơi ngay
                   </a>
                 }

@@ -1,4 +1,4 @@
-export type Id = string;
+﻿export type Id = string;
 
 export type ArtMotif =
   | 'robot'
@@ -18,6 +18,8 @@ export interface Category {
   /** Two-stop gradient used for the card artwork. */
   gradient: [string, string];
   art: ArtMotif;
+  /** Cat photo id (see src/data/cats.ts). Falls back to procedural art. */
+  image?: string;
 }
 
 export interface Difficulty {
@@ -58,6 +60,8 @@ export interface Team {
   /** Short monogram shown inside the team avatar. */
   short: string;
   color: string;
+  /** Cat photo id used as the team avatar. */
+  avatar?: string;
   order: number;
   active: boolean;
 }
@@ -132,6 +136,8 @@ export interface GameConfig {
   deck: { seed: number; shuffleOptions: boolean; stackSize: number };
   ranking: { tieBreakerLabel: string; rankChangeWindowMs: number };
   leaderboard: { pollMs: number; simulateOtherTeams: boolean };
+  /** Cat photo id per mascot mood. */
+  mascot: Record<'happy' | 'excited' | 'confused' | 'sleepy' | 'panic', string>;
   labels: {
     skip: string;
     accept: string;

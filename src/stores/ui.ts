@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 
 export type Theme = 'dark' | 'light';
 const THEME_KEY = 'quet60:theme:v1';
@@ -25,13 +25,13 @@ function readTheme(): Theme {
   } catch {
     // Storage can be unavailable in private mode.
   }
-  return 'dark';
+  return 'light';
 }
 
 let toastId = 0;
 
 export const useUi = create<UiState>()((set) => ({
-  theme: typeof document === 'undefined' ? 'dark' : readTheme(),
+  theme: typeof document === 'undefined' ? 'light' : readTheme(),
   toasts: [],
   setTheme: (theme) => {
     try {
@@ -40,7 +40,7 @@ export const useUi = create<UiState>()((set) => ({
       // ignore
     }
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0F0F1A' : '#FFF5F7');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1B1233' : '#FFF6E5');
     set({ theme });
   },
   pushToast: (t) => {

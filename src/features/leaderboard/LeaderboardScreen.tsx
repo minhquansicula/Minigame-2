@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+﻿import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScreenHeader } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
@@ -111,7 +111,7 @@ export function LeaderboardScreen({ period }: { period: Period }) {
                   title="Chưa có điểm trong khoảng này"
                   body="Chưa nhóm nào ghi điểm. Vào chơi để mở màn bảng xếp hạng."
                   action={
-                    <a href={routeHref('play')} className="mt-1 min-h-11 rounded-xl bg-accent px-5 py-2.5 font-semibold text-white">
+                    <a href={routeHref('play')} className="border-2 border-ink mt-1 min-h-11 rounded-xl bg-accent px-5 py-2.5 font-semibold text-[#1d1433]">
                       Chơi ngay
                     </a>
                   }
@@ -162,25 +162,24 @@ export function LeaderboardScreen({ period }: { period: Period }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-            className="fixed inset-x-3 bottom-[calc(max(10px,env(safe-area-inset-bottom))+80px)] z-30 lg:hidden short:hidden"
+            className="fixed inset-x-3 bottom-[calc(max(10px,env(safe-area-inset-bottom))+88px)] z-30 lg:hidden short:hidden"
           >
-            <div className="glass flex items-center gap-3 rounded-2xl px-3 py-2.5 shadow-lift ring-2 ring-accent">
-              <span className="num w-7 text-center font-extrabold">{mine.rank}</span>
-              <TeamAvatar team={mine.team} size={36} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-bold">{mine.team.name}</span>
-                  <YouBadge />
-                </div>
-                <CountUp value={mine.total} className="text-sm font-bold text-muted" />
+            <div className="sticker flex items-center gap-3 rounded-2xl bg-accent px-3 py-2 text-[#1d1433]">
+              <span className="font-display-num w-7 text-center text-2xl font-extrabold">{mine.rank}</span>
+              <TeamAvatar team={mine.team} size={38} />
+              <div className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate font-display text-base font-extrabold">{mine.team.name} · Nhóm bạn</span>
+                <CountUp value={mine.total} className="text-sm font-bold" />
+                <span className="text-sm font-semibold"> điểm</span>
               </div>
               <button
                 type="button"
                 onClick={scrollToMine}
-                className="flex min-h-11 items-center gap-1.5 rounded-xl bg-accent px-3 text-sm font-semibold text-white"
+                aria-label="Cuộn đến nhóm tôi"
+                className="btn-cta flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold"
               >
                 <Icon name="locate" size={16} />
-                Cuộn đến nhóm tôi
+                Đến nhóm
               </button>
             </div>
           </motion.div>
@@ -279,7 +278,7 @@ function MyTeamPanel({ standings, mine }: { standings: Standing[]; mine: Standin
           <p className="text-sm">
             {gap.above ? (
               <>
-                Còn <span className="num font-extrabold text-accent">{gap.needed}</span> điểm để lên hạng {gap.above.rank}
+                Còn <span className="num font-extrabold text-accent-ink">{gap.needed}</span> điểm để lên hạng {gap.above.rank}
               </>
             ) : (
               'Nhóm bạn đang dẫn đầu!'
@@ -290,7 +289,7 @@ function MyTeamPanel({ standings, mine }: { standings: Standing[]; mine: Standin
       ) : null}
       <a
         href={routeHref('team')}
-        className="flex min-h-11 items-center justify-center rounded-xl bg-accent font-semibold text-white transition-transform duration-150 active:scale-95"
+        className="border-2 border-ink flex min-h-11 items-center justify-center rounded-xl bg-accent font-semibold text-[#1d1433] transition-transform duration-150 active:scale-95"
       >
         Xem bảng điểm nhóm
       </a>

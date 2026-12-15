@@ -1,9 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react';
+﻿import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ThemeToggle } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { Icon } from '../../components/Icon';
 import { TeamAvatar } from '../../components/TeamAvatar';
+import { catSrc } from '../../data/cats';
 import { countAvailable } from '../../engine/deck';
 import { isActivePhase } from '../../engine/machine';
 import { routeHref } from '../../hooks/useHashRoute';
@@ -56,6 +57,14 @@ export function PlayScreen() {
     }
     return out;
   }, [turn.cursor, turn.deckIds, questions, config.deck.stackSize]);
+
+  // Preload the next cards' photos so they appear instantly when they reach the top.
+  useEffect(() => {
+    for (const card of stack.slice(1)) {
+      const src = catSrc(config.categories.find((c) => c.id === card.categoryId)?.image);
+      if (src) new Image().src = src;
+    }
+  }, [stack, config.categories]);
 
   const phase = turn.phase;
   const canSwipe = phase === 'preview';
@@ -135,7 +144,7 @@ export function PlayScreen() {
   const showQuestion = (phase === 'question' || phase === 'feedback' || (phase === 'paused' && turn.resumePhase !== 'preview')) && q;
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-92px-env(safe-area-inset-bottom))] w-full max-w-[1280px] flex-col lg:h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)_280px] lg:gap-6 lg:px-6 lg:py-6 short:h-[calc(100dvh-8px)]">
+    <div className="mx-auto flex h-[calc(100dvh-92px-env(safe-area-inset-bottom))] w-full max-w-[1280px] flex-col lg:h-[calc(100dvh-84px)] lg:grid lg:grid-cols-[260px_minmax(0,1fr)_280px] lg:gap-6 lg:px-6 lg:py-6 short:h-[calc(100dvh-8px)]">
       {/* Laptop status column */}
       <aside className="hidden lg:flex lg:flex-col lg:gap-4" aria-label="Trạng thái lượt chơi">
         <div className="glass flex flex-col items-center gap-3 rounded-panel p-5">
@@ -294,7 +303,7 @@ export function PlayScreen() {
         <div className="glass flex min-h-0 flex-col rounded-panel p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-bold">Xếp hạng</h2>
-            <a href={routeHref('leaderboard')} className="text-xs font-semibold text-accent hover:underline">
+            <a href={routeHref('leaderboard')} className="text-xs font-semibold text-accent-ink hover:underline">
               Xem tất cả
             </a>
           </div>
@@ -358,7 +367,7 @@ function FeedbackBanner() {
           className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center"
         >
           <span
-            className={`rounded-full px-5 py-2 text-lg font-extrabold tracking-wide text-white shadow-lift ${fb.correct ? 'bg-like' : 'bg-nope'}`}
+            className={`rounded-full px-5 py-2 text-lg font-extrabold tracking-wide text-[#1d1433] shadow-lift ${fb.correct ? 'bg-like' : 'bg-nope'}`}
           >
             {fb.message || (fb.correct ? 'Đúng' : 'Sai')}
             {fb.total !== 0 ? <span className="num ml-2">{fb.total > 0 ? `+${fb.total}` : fb.total}</span> : null}

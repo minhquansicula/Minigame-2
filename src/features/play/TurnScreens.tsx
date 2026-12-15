@@ -72,7 +72,7 @@ export function TurnIntro({
             onClick={onReady}
             whileTap={{ scale: 0.95 }}
             whileHover={{ scale: 1.03 }}
-            className="min-h-14 w-full rounded-2xl bg-gradient-to-r from-accent to-[#B26BFF] text-lg font-extrabold tracking-wide text-white shadow-lift"
+            className="min-h-14 w-full rounded-2xl btn-cta text-lg font-extrabold tracking-wide text-[#1d1433]"
           >
             SẴN SÀNG
           </motion.button>
@@ -89,7 +89,7 @@ export function TurnIntro({
           <button
             type="button"
             onClick={onReuseBank}
-            className="mt-3 min-h-11 rounded-xl bg-undo px-4 font-semibold text-white"
+            className="border-2 border-ink mt-3 min-h-11 rounded-xl bg-undo px-4 font-semibold text-[#1d1433]"
           >
             Dùng lại câu hỏi (luyện tập)
           </button>
@@ -146,7 +146,7 @@ export function PausedOverlay({ onResume }: { onResume: () => void }) {
           type="button"
           onClick={onResume}
           whileTap={{ scale: 0.95 }}
-          className="flex min-h-12 items-center gap-2 rounded-2xl bg-accent px-6 font-bold text-white shadow-lift"
+          className="border-2 border-ink flex min-h-12 items-center gap-2 rounded-2xl bg-accent px-6 font-bold text-[#1d1433] shadow-lift"
         >
           <Icon name="play" size={18} /> Tiếp tục
         </motion.button>
@@ -225,7 +225,7 @@ export function TurnSummary({
           type="button"
           onClick={onReplay}
           whileTap={{ scale: 0.95 }}
-          className="flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent font-bold text-white shadow-lift"
+          className="border-2 border-ink flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-accent font-bold text-[#1d1433] shadow-lift"
         >
           <Icon name="refresh" size={18} /> Chơi lại
         </motion.button>

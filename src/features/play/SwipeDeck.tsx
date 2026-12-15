@@ -1,6 +1,7 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { memo, useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { CategoryArt } from '../../components/CategoryArt';
+import { catSrc } from '../../data/cats';
 import { potentialReward } from '../../engine/scoring';
 import type { Category, GameConfig, Question } from '../../types';
 
@@ -72,14 +73,14 @@ const CardBack = memo(function CardBack({ title }: { title: string }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 grid place-items-center overflow-hidden rounded-card border border-white/10 shadow-soft"
+      className="sticker absolute inset-0 grid place-items-center overflow-hidden rounded-card bg-lilac"
       style={{
-        background:
-          'radial-gradient(120% 80% at 30% 10%, rgb(130 87 255 / 0.55), transparent 60%), radial-gradient(90% 70% at 80% 100%, rgb(0 229 255 / 0.3), transparent 60%), #15122b',
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%231d1433' fill-opacity='0.12'%3E%3Cellipse cx='32' cy='38' rx='8' ry='7'/%3E%3Ccircle cx='22' cy='27' r='3.5'/%3E%3Ccircle cx='29' cy='21' r='3.5'/%3E%3Ccircle cx='37' cy='21' r='3.5'/%3E%3Ccircle cx='43' cy='27' r='3.5'/%3E%3C/g%3E%3C/svg%3E\")",
       }}
     >
-      <div className="absolute inset-4 rounded-[20px] border border-white/10" />
-      <span translate="no" className="text-3xl font-extrabold tracking-tight text-white/70">
+      <div className="absolute inset-4 rounded-[20px] border-[2.5px] border-dashed border-ink/40" />
+      <span translate="no" className="rotate-[-6deg] rounded-2xl border-[2.5px] border-ink bg-cta px-4 py-1 font-display text-3xl font-extrabold tracking-tight text-[#1d1433] shadow-soft">
         {title}
       </span>
     </div>
@@ -245,6 +246,7 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
   };
 
   const reward = potentialReward(question, config);
+  const photo = catSrc(category.image);
   const difficulty = config.difficulties.find((d) => d.id === question.difficultyId);
 
   return (
@@ -259,13 +261,31 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
       onPointerCancel={(e) => release(e, true)}
       onLostPointerCapture={(e) => release(e, false)}
       style={{ x, y, rotate, transformOrigin: '50% 90%', touchAction: 'none' }}
-      className={`absolute inset-0 overflow-hidden rounded-card bg-[#15122b] shadow-lift select-none will-change-transform ${
+      className={`sticker absolute inset-0 overflow-hidden rounded-card bg-[#1d1433] select-none will-change-transform ${
         interactive ? 'cursor-grab active:cursor-grabbing' : ''
       }`}
     >
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }} className="absolute inset-0">
-        <CategoryArt category={category} />
-        <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
+        {photo ? (
+          <img
+            src={photo}
+            alt=""
+            width={420}
+            height={560}
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+            className="absolute inset-0 size-full object-cover"
+          />
+        ) : (
+          <CategoryArt category={category} />
+        )}
+        {/* Category colour wash keeps cards visually grouped by topic. */}
+        <div
+          className="absolute inset-0 mix-blend-soft-light"
+          style={{ background: `linear-gradient(160deg, ${category.gradient[1]}, transparent 55%)` }}
+        />
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
 
         {/* Direction tints: opacity-only overlays instead of animating shadows. */}
         <motion.div className="absolute inset-0 bg-like mix-blend-screen" style={{ opacity: likeTint }} />
@@ -287,8 +307,12 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
         {allowUp ? <Stamp label={labels.priority.toUpperCase()} color="var(--prio)" side="bottom" opacity={prio} /> : null}
 
         <div className="absolute inset-x-5 bottom-5 text-white">
-          <h2 className="text-[28px] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-[32px]">{question.title}</h2>
-          {question.teaser ? <p className="mt-2 text-base text-white/80 text-pretty">{question.teaser}</p> : null}
+          <h2 className="meme-text text-[34px] leading-[1.05] text-balance sm:text-[38px]">{question.title}</h2>
+          {question.teaser ? (
+            <p className="mt-2 inline-block rounded-xl border-2 border-ink bg-white px-2.5 py-1 text-[15px] font-semibold text-[#1d1433] text-pretty">
+              {question.teaser}
+            </p>
+          ) : null}
         </div>
       </motion.div>
     </motion.div>
@@ -316,8 +340,8 @@ function Stamp({
   return (
     <div aria-hidden="true" className={`absolute ${pos}`}>
       <motion.span
-        style={{ opacity, scale, color, borderColor: color }}
-        className="block rounded-2xl border-[3px] bg-black/20 px-3 py-1 text-2xl font-extrabold tracking-wider whitespace-nowrap"
+        style={{ opacity, scale, background: color }}
+        className="block rounded-2xl border-[3px] border-ink px-3 py-1 font-meme text-3xl tracking-wide whitespace-nowrap text-[#1d1433] uppercase shadow-lift"
       >
         {label}
       </motion.span>
