@@ -1,6 +1,7 @@
 ﻿import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { AppShell } from './components/AppShell';
+import { AdminScreen } from './features/admin/AdminScreen';
 import { Toasts } from './components/Feedback';
 import { isActivePhase } from './engine/machine';
 import type { Period } from './engine/stats';
@@ -76,6 +77,8 @@ export function App() {
             <PlayScreen />
           ) : route.name === 'leaderboard' ? (
             <LeaderboardScreen period={period} />
+          ) : route.name === 'admin' ? (
+            <AdminScreen />
           ) : (
             <MyTeamScreen />
           )}

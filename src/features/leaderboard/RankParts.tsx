@@ -28,7 +28,7 @@ export function RankChange({ standing, compact }: { standing: Standing; compact?
 export function YouBadge() {
   return (
     <span className="border-2 border-ink shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#1d1433] uppercase">
-      Nhóm bạn
+      Vừa chơi
     </span>
   );
 }

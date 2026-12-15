@@ -168,8 +168,10 @@ export function MyTeamScreen() {
                         <>
                           Đang dẫn đầu, hơn hạng 2 <span className="num font-extrabold text-like">{mine.total - gap.below.total}</span> điểm
                         </>
+                      ) : mine.total === 0 ? (
+                        'Nhóm chưa ghi điểm.'
                       ) : (
-                        ` đang dẫn đầu!`
+                        `${team.name} đang dẫn đầu!`
                       )}
                     </p>
                     <ProgressBar value={gap.progress} />

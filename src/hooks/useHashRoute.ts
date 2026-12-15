@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
+﻿import { useSyncExternalStore } from 'react';
 
-export type RouteName = 'play' | 'leaderboard' | 'team';
-const ROUTES: readonly RouteName[] = ['play', 'leaderboard', 'team'];
+export type RouteName = 'play' | 'leaderboard' | 'team' | 'admin';
+const ROUTES: readonly RouteName[] = ['play', 'leaderboard', 'team', 'admin'];
 
 export interface Route {
   name: RouteName;

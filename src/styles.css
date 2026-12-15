@@ -21,6 +21,7 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-ink: var(--accent-ink);
+  --color-nope-ink: var(--nope-ink);
   --color-cta: var(--cta);
   --color-like: var(--like);
   --color-nope: var(--nope);
@@ -58,6 +59,7 @@
   --muted: #5c5372;
   --accent: #ff7ab6;
   --accent-ink: #b8226a;
+  --nope-ink: #c0143c;
   --on-accent: #1d1433;
   --cta: #ffd23f;
   --like: #2ed47a;
@@ -98,6 +100,7 @@
   --bronze: #e39a5c;
   --mint: #4fd9a6;
   --accent-ink: #ff9cc8;
+  --nope-ink: #ff8fa6;
   --sky: #5aaeff;
   --lilac: #a98bff;
   --paw: rgb(255 255 255 / 0.04);
@@ -107,6 +110,14 @@
 }
 
 @layer base {
+  /* Scrollbars are hidden everywhere (content still scrolls by wheel, touch and keyboard). */
+  html,
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;

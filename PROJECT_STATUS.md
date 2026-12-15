@@ -9,6 +9,13 @@
 - Màn Nhóm tôi: hạng, tổng điểm, khoảng cách lên hạng, chỉ số nhanh, biểu đồ 7/30 ngày, đóng góp thành viên, lịch sử theo ngày.
 - Đáp ứng: mobile (tab dưới), laptop (sidebar + bố cục 3 cột / 2 cột), điện thoại ngang (rail dọc, nút hai bên thẻ). Dark/light.
 
+## Trang Câu hỏi (#/admin)
+
+- Danh sách câu hỏi, tìm kiếm (không dấu), lọc theo chủ đề / độ khó / trạng thái / có lỗi, chọn nhiều để bật / tắt / xoá.
+- Thêm, sửa, nhân bản, xoá (có xác nhận). Form kiểm tra lỗi trực tiếp, xem trước mặt thẻ.
+- Nhập JSON (báo lỗi theo dòng, không bỏ qua âm thầm; chọn gộp hoặc thay toàn bộ), xuất JSON, tải file mẫu, khôi phục 16 câu mẫu.
+- Khoá chỉnh sửa khi đang có lượt chơi. Chưa hỗ trợ CSV/XLSX.
+
 ## Giả định
 
 - "Ưu tiên" (vuốt lên) = nhận câu hỏi với điểm ×2, tối đa 2 lần/lượt.

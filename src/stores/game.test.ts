@@ -46,6 +46,22 @@ describe('host mode', () => {
     expect(useGame.getState().turn.teamId).toBeNull();
   });
 
+  it('blocks question bank edits while a turn is running', () => {
+    startTurn(0);
+    expect(useGame.getState().deleteQuestions(['q-001'])).toBe(false);
+    useGame.getState().tick(60_000);
+    expect(useGame.getState().deleteQuestions(['q-001'])).toBe(true);
+    expect(useGame.getState().questions.some((q) => q.id === 'q-001')).toBe(false);
+  });
+
+  it('merges imports by id', () => {
+    const q = { ...useGame.getState().questions[0], title: 'Đã sửa' };
+    useGame.getState().importQuestions([q], 'merge');
+    const qs = useGame.getState().questions;
+    expect(qs.find((x) => x.id === q.id)?.title).toBe('Đã sửa');
+    expect(qs).toHaveLength(initial.questions.length);
+  });
+
   it('rejects representatives from another team', () => {
     useGame.getState().selectTeam('team-1');
     useGame.getState().setRepresentative('m-9-0');

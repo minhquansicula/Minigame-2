@@ -23,6 +23,14 @@ const PATHS = {
   locate: 'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm0-4a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0-13v3m0 14v3M2 12h3m14 0h3',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5v-4m0-4h.01',
   bolt: 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4 4',
+  upload: 'M12 15V4m-5 5 5-5 5 5M5 15v4h14v-4',
+  download: 'M12 4v11m-5-5 5 5 5-5M5 15v4h14v-4',
+  copy: 'M9 9h10v10H9V9Zm-4 6V5h10',
+  trash: 'M5 7h14m-9 0V4h4v3m-7 0 1 13h8l1-13',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -10,6 +10,7 @@ const NAV: Array<{ name: RouteName; label: string; icon: IconName }> = [
   { name: 'play', label: 'Chơi', icon: 'cards' },
   { name: 'leaderboard', label: 'Xếp hạng', icon: 'trophy' },
   { name: 'team', label: 'Điểm nhóm', icon: 'users' },
+  { name: 'admin', label: 'Câu hỏi', icon: 'edit' },
 ];
 
 export function ThemeToggle({ className = '' }: { className?: string }) {

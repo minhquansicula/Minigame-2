@@ -65,6 +65,13 @@ interface GameState {
   focusTeam: (teamId: Id) => void;
   resetScores: () => void;
 
+  /** Question bank editing. All refuse (return false) while a turn is running. */
+  upsertQuestion: (q: Question) => boolean;
+  deleteQuestions: (ids: Id[]) => boolean;
+  setQuestionsEnabled: (ids: Id[], enabled: boolean) => boolean;
+  importQuestions: (incoming: Question[], mode: 'merge' | 'replace') => boolean;
+  resetQuestionBank: () => boolean;
+
   ensureDemoData: (now?: number) => void;
   startCountdown: () => boolean;
   beginTurn: (now?: number) => void;
@@ -128,6 +135,12 @@ export const useGame = create<GameState>()(
         });
       };
 
+      // Editing the bank mid-turn could remove the card on screen; only allow it between turns.
+      const bankEditable = () => {
+        const p = get().turn.phase;
+        return p === 'intro' || p === 'summary';
+      };
+
       const record = (e: Omit<ScoreEvent, 'id' | 'teamId' | 'memberId' | 'turnId'>, now: number) => {
         const { turn } = get();
         if (!turn.teamId) return;
@@ -174,6 +187,50 @@ export const useGame = create<GameState>()(
 
         focusTeam: (teamId) => {
           if (get().config.teams.some((t) => t.id === teamId)) set({ focusTeamId: teamId });
+        },
+
+        upsertQuestion: (q) => {
+          if (!bankEditable()) return false;
+          set((s) => {
+            const i = s.questions.findIndex((x) => x.id === q.id);
+            const questions = i < 0 ? [...s.questions, q] : s.questions.map((x, k) => (k === i ? q : x));
+            return { questions };
+          });
+          return true;
+        },
+
+        deleteQuestions: (ids) => {
+          if (!bankEditable()) return false;
+          const drop = new Set(ids);
+          set((s) => ({
+            questions: s.questions.filter((q) => !drop.has(q.id)),
+            usedQuestionIds: s.usedQuestionIds.filter((id) => !drop.has(id)),
+          }));
+          return true;
+        },
+
+        setQuestionsEnabled: (ids, enabled) => {
+          if (!bankEditable()) return false;
+          const pick = new Set(ids);
+          set((s) => ({ questions: s.questions.map((q) => (pick.has(q.id) ? { ...q, enabled } : q)) }));
+          return true;
+        },
+
+        importQuestions: (incoming, mode) => {
+          if (!bankEditable()) return false;
+          set((s) => {
+            if (mode === 'replace') return { questions: incoming, usedQuestionIds: [] };
+            const byId = new Map(s.questions.map((q) => [q.id, q]));
+            for (const q of incoming) byId.set(q.id, q);
+            return { questions: [...byId.values()] };
+          });
+          return true;
+        },
+
+        resetQuestionBank: () => {
+          if (!bankEditable()) return false;
+          set({ questions: sampleQuestions, usedQuestionIds: [] });
+          return true;
         },
 
         resetScores: () => {

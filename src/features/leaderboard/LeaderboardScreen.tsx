@@ -280,8 +280,10 @@ function MyTeamPanel({ standings, mine }: { standings: Standing[]; mine: Standin
               <>
                 Còn <span className="num font-extrabold text-accent-ink">{gap.needed}</span> điểm để lên hạng {gap.above.rank}
               </>
+            ) : mine.total === 0 ? (
+              'Chưa nhóm nào ghi điểm.'
             ) : (
-              ` đang dẫn đầu!`
+              `${mine.team.name} đang dẫn đầu!`
             )}
           </p>
           <ProgressBar value={gap.progress} />
