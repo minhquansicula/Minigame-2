@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+﻿import { motion, useReducedMotion } from 'motion/react';
 import type { Ref } from 'react';
 import { CountUp } from '../../components/CountUp';
 import { Icon } from '../../components/Icon';

@@ -229,8 +229,20 @@
   overscroll-behavior: none;
 }
 .card-frame {
-  width: min(92cqw, 420px, calc(100cqh * 0.75 - 12px));
+  width: min(96cqw, 680px, calc(100cqh * 0.75 - 10px));
   aspect-ratio: 3 / 4;
+  container-type: inline-size;
+}
+/* Card text scales with the card, so a bigger card is readable from the back of the room. */
+.card-title {
+  font-size: clamp(30px, 10cqw, 64px);
+  line-height: 1.04;
+}
+.card-teaser {
+  font-size: clamp(15px, 4.4cqw, 26px);
+}
+.card-chip {
+  font-size: clamp(12px, 3.2cqw, 18px);
 }
 
 /* Floating cat stickers in the background: slow transform-only bob. */

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+﻿import { motion } from 'motion/react';
 import { Icon, type IconName } from '../../components/Icon';
 import type { SwipeDir } from './SwipeDeck';
 
@@ -37,7 +37,7 @@ function RoundButton({
   onClick: () => void;
   shortcut?: string;
 }) {
-  const size = big ? 'size-[68px] sm:size-[76px]' : 'size-[52px]';
+  const size = big ? 'size-[68px] sm:size-[76px] lg:size-[96px]' : 'size-[52px] lg:size-[60px]';
   return (
     <div className="flex flex-col items-center gap-1.5">
       <motion.button
@@ -79,8 +79,8 @@ function RoundButton({
  */
 export function ActionBar(p: ActionBarProps) {
   return (
-    <div className="flex items-end justify-center gap-5 sm:gap-7 short:contents">
-      <div className="flex items-end gap-5 sm:gap-7 short:col-start-1 short:row-start-1 short:flex-col-reverse short:items-center short:gap-4">
+    <div className="flex items-end justify-center gap-5 sm:gap-7 short:contents lg:contents">
+      <div className="flex items-end gap-5 sm:gap-7 short:col-start-1 short:row-start-1 short:flex-col-reverse short:items-center short:gap-4 lg:col-start-1 lg:row-start-1 lg:flex-col-reverse lg:items-center lg:gap-6 lg:justify-self-end">
         <RoundButton
           icon="undo"
           label={p.labels.undo}
@@ -101,7 +101,7 @@ export function ActionBar(p: ActionBarProps) {
           shortcut="ArrowLeft"
         />
       </div>
-      <div className="flex items-end gap-5 sm:gap-7 short:col-start-3 short:row-start-1 short:flex-col short:items-center short:gap-4">
+      <div className="flex items-end gap-5 sm:gap-7 short:col-start-3 short:row-start-1 short:flex-col short:items-center short:gap-4 lg:col-start-3 lg:row-start-1 lg:flex-col lg:items-center lg:gap-6 lg:justify-self-start">
         <RoundButton
           icon="star"
           label={p.labels.priority}

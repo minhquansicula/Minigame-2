@@ -20,7 +20,7 @@ import {
 } from '../../engine/stats';
 import { routeHref } from '../../hooks/useHashRoute';
 import { useLeaderboard } from '../../services/leaderboard';
-import { useGame } from '../../stores/game';
+import { teamMemberId, useGame } from '../../stores/game';
 import type { ScoreEvent } from '../../types';
 import { ProgressBar } from '../leaderboard/LeaderboardScreen';
 import { ScoreChart } from './ScoreChart';
@@ -50,18 +50,27 @@ export function MyTeamScreen() {
   const [range, setRange] = useState<'7' | '30'>('7');
   const [historyLimit, setHistoryLimit] = useState(30);
 
-  const teamId = config.session.myTeamId;
-  const team = config.teams.find((t) => t.id === teamId) ?? config.teams[0];
+  const focusTeamId = useGame((s) => s.focusTeamId);
+  const team = config.teams.find((t) => t.id === focusTeamId) ?? config.teams[0];
+  const teamId = team.id;
   // Re-evaluate "today" whenever new score data arrives.
   const now = useMemo(() => Date.now(), [events]);
 
+  // Points the host entered without naming a representative count for a "whole team" row.
+  const members = useMemo(
+    () => [...config.members, { id: teamMemberId(teamId), teamId, name: config.host.teamMemberLabel }],
+    [config.members, config.host.teamMemberLabel, teamId],
+  );
   const teamEvents = useMemo(() => events.filter((e) => e.teamId === teamId), [events, teamId]);
-  const contributions = useMemo(() => memberContributions(teamEvents, config.members, teamId), [teamEvents, config.members, teamId]);
+  const contributions = useMemo(
+    () => memberContributions(teamEvents, members, teamId).filter((c) => c.member.id !== teamMemberId(teamId) || c.points !== 0),
+    [teamEvents, members, teamId],
+  );
   const series = useMemo(() => dailySeries(teamEvents, teamId, Number(range), now), [teamEvents, teamId, range, now]);
   // Skips with no points are noise in the history; keep anything that moved the score.
   const history = useMemo(() => teamEvents.filter((e) => e.points !== 0 || e.action === 'incorrect'), [teamEvents]);
   const groups = useMemo(() => groupByDay(history.slice(-historyLimit)), [history, historyLimit]);
-  const memberName = useMemo(() => new Map(config.members.map((m) => [m.id, m.name])), [config.members]);
+  const memberName = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
 
   const standings = feed.standings;
   const mine = standings?.find((s) => s.teamId === teamId) ?? null;
@@ -76,7 +85,33 @@ export function MyTeamScreen() {
 
   return (
     <div className="mx-auto w-full max-w-[1180px]">
-      <ScreenHeader title="Nhóm tôi" subtitle={`${team.name} · ${config.course}`} />
+      <ScreenHeader title="Điểm nhóm" subtitle={`${team.name} · ${config.course}`} />
+
+      {/* Host can inspect any team. */}
+      <div className="px-4 pt-4 md:px-8" role="radiogroup" aria-label="Chọn nhóm để xem">
+        <div className="-mx-1 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2">
+          {config.teams
+            .filter((t) => t.active)
+            .map((t) => {
+              const active = t.id === teamId;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => useGame.getState().focusTeam(t.id)}
+                  className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full border-[2.5px] border-ink py-1 pr-4 pl-1 font-display font-bold transition-colors duration-150 ${
+                    active ? 'bg-cta text-[#1d1433] shadow-soft' : 'bg-surface hover:bg-surface-2'
+                  }`}
+                >
+                  <TeamAvatar team={t} size={36} badge={false} />
+                  {t.name}
+                </button>
+              );
+            })}
+        </div>
+      </div>
 
       {feed.status === 'error' && feed.error ? (
         <div className="px-4 pt-3 md:px-8">
@@ -134,7 +169,7 @@ export function MyTeamScreen() {
                           Đang dẫn đầu, hơn hạng 2 <span className="num font-extrabold text-like">{mine.total - gap.below.total}</span> điểm
                         </>
                       ) : (
-                        'Nhóm bạn đang dẫn đầu!'
+                        ` đang dẫn đầu!`
                       )}
                     </p>
                     <ProgressBar value={gap.progress} />
@@ -201,21 +236,17 @@ export function MyTeamScreen() {
             ) : (
               <ol className="flex flex-col gap-2.5">
                 {contributions.map((c, i) => {
-                  const me = c.member.id === config.session.myMemberId;
+                  const whole = c.member.id === teamMemberId(teamId);
                   return (
-                    <li
-                      key={c.member.id}
-                      className={`rounded-2xl border-2 px-3 py-2.5 ${me ? 'border-ink bg-accent/25' : 'border-transparent bg-surface-2'}`}
-                    >
+                    <li key={c.member.id} className="rounded-2xl border-2 border-transparent bg-surface-2 px-3 py-2.5">
                       <div className="flex items-center gap-3">
                         <span className="num w-5 text-center text-sm font-bold text-muted">{i + 1}</span>
-                        <CatAvatar cat={catFor(c.member.id)} size={38} color={team.color} label={c.member.name} />
-                        <span className="min-w-0 flex-1 truncate font-semibold">
-                          {c.member.name}
-                          {me ? (
-                            <span className="border-2 border-ink ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-[#1d1433] uppercase">Bạn</span>
-                          ) : null}
-                        </span>
+                        {whole ? (
+                          <TeamAvatar team={team} size={38} badge={false} />
+                        ) : (
+                          <CatAvatar cat={catFor(c.member.id)} size={38} color={team.color} label={c.member.name} />
+                        )}
+                        <span className="min-w-0 flex-1 truncate font-semibold">{c.member.name}</span>
                         <CountUp value={c.points} className="font-extrabold" />
                       </div>
                       <div className="mt-2 flex items-center gap-2 pl-[66px]">

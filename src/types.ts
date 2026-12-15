@@ -135,7 +135,7 @@ export interface GameConfig {
   };
   deck: { seed: number; shuffleOptions: boolean; stackSize: number };
   ranking: { tieBreakerLabel: string; rankChangeWindowMs: number };
-  leaderboard: { pollMs: number; simulateOtherTeams: boolean };
+  leaderboard: { pollMs: number; simulateOtherTeams: boolean; seedDemoHistory: boolean };
   /** Cat photo id per mascot mood. */
   mascot: Record<'happy' | 'excited' | 'confused' | 'sleepy' | 'panic', string>;
   labels: {
@@ -151,6 +151,9 @@ export interface GameConfig {
   difficulties: Difficulty[];
   teams: Team[];
   members: Member[];
-  /** Identity of this device. In production this comes from the signed-in account. */
-  session: { myTeamId: Id; myMemberId: Id; representative?: string };
+  /** Host mode: one operator plays every team's turn on this device. */
+  host: {
+    /** Shown in history when no representative was picked. */
+    teamMemberLabel: string;
+  };
 }

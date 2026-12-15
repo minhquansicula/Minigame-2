@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+﻿import { motion } from 'motion/react';
 import { useRef, type ReactNode } from 'react';
 import { CATS, catSrc } from '../data/cats';
 import { routeHref, type RouteName } from '../hooks/useHashRoute';
@@ -9,7 +9,7 @@ import { Icon, type IconName } from './Icon';
 const NAV: Array<{ name: RouteName; label: string; icon: IconName }> = [
   { name: 'play', label: 'Chơi', icon: 'cards' },
   { name: 'leaderboard', label: 'Xếp hạng', icon: 'trophy' },
-  { name: 'team', label: 'Nhóm tôi', icon: 'users' },
+  { name: 'team', label: 'Điểm nhóm', icon: 'users' },
 ];
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
@@ -106,7 +106,8 @@ const FLOATERS = [
   { cat: 'kitten', cls: 'left-[46%] top-[-34px] hidden w-28 lg:block', r: '-4deg', delay: '-2s' },
 ];
 
-export function Background() {
+export function Background({ hidden = false }: { hidden?: boolean }) {
+  if (hidden) return null;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {FLOATERS.map((f) => {
@@ -199,6 +200,8 @@ function Nav({ current }: { current: RouteName }) {
 }
 
 export function AppShell({ route, children }: { route: RouteName; children: ReactNode }) {
+  // Focus mode: while a turn runs on the play screen, hide navigation so the card gets the whole screen.
+  const focus = useGame((s) => route === 'play' && s.turn.teamId !== null && s.turn.phase !== 'intro' && s.turn.phase !== 'summary');
   return (
     <div className="min-h-dvh">
       <a
@@ -207,11 +210,11 @@ export function AppShell({ route, children }: { route: RouteName; children: Reac
       >
         Bỏ qua tới nội dung chính
       </a>
-      <Background />
-      <Nav current={route} />
+      <Background hidden={focus} />
+      {focus ? null : <Nav current={route} />}
       <main
         id="main"
-        className="min-w-0 pb-[calc(92px+env(safe-area-inset-bottom))] lg:pb-0 short:pb-2 short:pl-[calc(92px+env(safe-area-inset-left))] lg:short:pl-0"
+        className={focus ? 'min-w-0' : 'min-w-0 pb-[calc(92px+env(safe-area-inset-bottom))] lg:pb-0 short:pb-2 short:pl-[calc(92px+env(safe-area-inset-left))] lg:short:pl-0'}
       >
         {children}
       </main>

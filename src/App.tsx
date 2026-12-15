@@ -29,23 +29,24 @@ function useTurnTicker() {
   }, [phase]);
 }
 
-/** Toast (and light confetti) when the signed-in team's rank changes. */
+/** Toast (and light confetti) when the team the host last picked changes rank. */
 function useRankWatcher() {
   const standings = useStandings('all');
-  const myTeamId = useGame((s) => s.config.session.myTeamId);
-  // Only compare ranks once history is loaded, otherwise the first load looks like a rank change.
-  const ready = useGame((s) => s.demoSeeded);
+  const teamId = useGame((s) => s.focusTeamId);
   const push = useUi((s) => s.pushToast);
-  const last = useRef<number | null>(null);
-  const rank = standings.find((s) => s.teamId === myTeamId)?.rank ?? null;
+  const last = useRef<{ teamId: string; rank: number } | null>(null);
+  const mine = standings.find((s) => s.teamId === teamId);
+  const rank = mine?.rank ?? null;
+  const name = mine?.team.name ?? '';
   useEffect(() => {
-    if (rank === null || !ready) return;
+    if (rank === null) return;
     const prev = last.current;
-    last.current = rank;
-    if (prev === null || prev === rank) return;
-    if (rank < prev) push({ tone: 'up', message: `Nhóm bạn lên hạng ${rank}`, confetti: true });
-    else push({ tone: 'down', message: `Nhóm bạn xuống hạng ${rank}` });
-  }, [rank, ready, push]);
+    last.current = { teamId, rank };
+    // Switching the watched team is not a rank change.
+    if (!prev || prev.teamId !== teamId || prev.rank === rank) return;
+    if (rank < prev.rank) push({ tone: 'up', message: `${name} lên hạng ${rank}`, confetti: true });
+    else push({ tone: 'down', message: `${name} xuống hạng ${rank}` });
+  }, [rank, teamId, name, push]);
 }
 
 export function App() {

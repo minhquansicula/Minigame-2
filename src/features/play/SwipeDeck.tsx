@@ -1,4 +1,4 @@
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
+﻿import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { memo, useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { CategoryArt } from '../../components/CategoryArt';
 import { catSrc } from '../../data/cats';
@@ -294,12 +294,12 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
 
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap gap-1.5">
-            <span className="pill-glass truncate rounded-full px-3 py-1 text-xs font-semibold">{category.label}</span>
+            <span className="pill-glass card-chip truncate rounded-full px-3 py-1 font-semibold">{category.label}</span>
             {difficulty ? (
-              <span className="pill-glass rounded-full px-3 py-1 text-xs font-semibold">{difficulty.label}</span>
+              <span className="pill-glass card-chip rounded-full px-3 py-1 font-semibold">{difficulty.label}</span>
             ) : null}
           </div>
-          <span className="pill-glass num shrink-0 rounded-full px-3 py-1 text-sm font-extrabold">+{reward}</span>
+          <span className="pill-glass card-chip num shrink-0 rounded-full px-3 py-1 font-extrabold">+{reward}</span>
         </div>
 
         <Stamp label={config.labels.acceptStamp} color="var(--like)" side="left" opacity={like} />
@@ -307,9 +307,9 @@ function SwipeCard({ ref, question, category, config, interactive, allowUp, ente
         {allowUp ? <Stamp label={labels.priority.toUpperCase()} color="var(--prio)" side="bottom" opacity={prio} /> : null}
 
         <div className="absolute inset-x-5 bottom-5 text-white">
-          <h2 className="meme-text text-[34px] leading-[1.05] text-balance sm:text-[38px]">{question.title}</h2>
+          <h2 className="meme-text card-title text-balance">{question.title}</h2>
           {question.teaser ? (
-            <p className="mt-2 inline-block rounded-xl border-2 border-ink bg-white px-2.5 py-1 text-[15px] font-semibold text-[#1d1433] text-pretty">
+            <p className="mt-2 inline-block card-teaser rounded-xl border-2 border-ink bg-white px-2.5 py-1 font-semibold text-[#1d1433] text-pretty">
               {question.teaser}
             </p>
           ) : null}

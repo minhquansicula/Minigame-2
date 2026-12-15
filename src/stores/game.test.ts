@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { currentQuestion, useGame } from './game';
+import { currentQuestion, teamMemberId, useGame } from './game';
 
 const initial = useGame.getState();
 
@@ -7,11 +7,51 @@ beforeEach(() => {
   useGame.setState({ ...initial, events: [], usedQuestionIds: [], turnSeq: 0 }, true);
 });
 
-function startTurn(now = 0) {
+function startTurn(now = 0, teamId = 'team-4') {
+  expect(useGame.getState().selectTeam(teamId)).toBe(true);
   const g = useGame.getState();
   expect(g.startCountdown()).toBe(true);
   useGame.getState().beginTurn(now);
 }
+
+describe('host mode', () => {
+  it('cannot start a turn before a team is picked', () => {
+    expect(useGame.getState().startCountdown()).toBe(false);
+  });
+
+  it('records points for the picked team and representative', () => {
+    useGame.getState().selectTeam('team-7');
+    useGame.getState().setRepresentative('m-7-1');
+    useGame.getState().startCountdown();
+    useGame.getState().beginTurn(0);
+    useGame.getState().accept(false, 10);
+    const q = currentQuestion(useGame.getState())!;
+    useGame.getState().answer(q.correctOptionIds, 20);
+    const ev = useGame.getState().events.at(-1)!;
+    expect(ev.teamId).toBe('team-7');
+    expect(ev.memberId).toBe('m-7-1');
+    expect(useGame.getState().focusTeamId).toBe('team-7');
+  });
+
+  it('falls back to a whole-team entry without a representative', () => {
+    startTurn(0, 'team-2');
+    useGame.getState().skip(10);
+    expect(useGame.getState().events.at(-1)?.memberId).toBe(teamMemberId('team-2'));
+  });
+
+  it('clears the team after a turn so the host picks the next one', () => {
+    startTurn(0);
+    useGame.getState().tick(60_000);
+    useGame.getState().newTurn();
+    expect(useGame.getState().turn.teamId).toBeNull();
+  });
+
+  it('rejects representatives from another team', () => {
+    useGame.getState().selectTeam('team-1');
+    useGame.getState().setRepresentative('m-9-0');
+    expect(useGame.getState().turn.memberId).toBeNull();
+  });
+});
 
 describe('turn flow', () => {
   it('keeps one shared deadline across cards', () => {

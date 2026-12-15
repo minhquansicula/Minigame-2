@@ -1,13 +1,12 @@
 ﻿import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ThemeToggle } from '../../components/AppShell';
 import { CountUp } from '../../components/CountUp';
 import { Icon } from '../../components/Icon';
 import { TeamAvatar } from '../../components/TeamAvatar';
 import { catSrc } from '../../data/cats';
 import { countAvailable } from '../../engine/deck';
 import { isActivePhase } from '../../engine/machine';
-import { routeHref } from '../../hooks/useHashRoute';
+import { turnsCompleted } from '../../engine/stats';
 import { useStandings } from '../../services/leaderboard';
 import { currentQuestion, useGame } from '../../stores/game';
 import type { Question } from '../../types';
@@ -15,7 +14,7 @@ import { ActionBar } from './ActionBar';
 import { QuestionView } from './QuestionView';
 import { SwipeDeck, type DeckHandle, type SwipeDir } from './SwipeDeck';
 import { TimerBar, TimerRing, TimerText } from './Timer';
-import { Countdown, PausedOverlay, TurnIntro, TurnSummary } from './TurnScreens';
+import { Countdown, PausedOverlay, TeamPicker, TurnIntro, TurnSummary, type TeamPickItem } from './TurnScreens';
 
 interface Burst {
   id: number;
@@ -27,6 +26,11 @@ function isEditable(t: EventTarget | null) {
   return Boolean(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)));
 }
 
+/** True while a turn is running; the app hides its navigation so the card gets the whole screen. */
+export function useFocusMode() {
+  return useGame((s) => s.turn.teamId !== null && s.turn.phase !== 'intro' && s.turn.phase !== 'summary');
+}
+
 export function PlayScreen() {
   const config = useGame((s) => s.config);
   const questions = useGame((s) => s.questions);
@@ -36,12 +40,24 @@ export function PlayScreen() {
   const actions = useGame.getState();
   const standings = useStandings('all');
 
-  const myTeam = config.teams.find((t) => t.id === config.session.myTeamId) ?? config.teams[0];
-  const myStanding = standings.find((s) => s.teamId === myTeam.id);
+  const team = turn.teamId ? (config.teams.find((t) => t.id === turn.teamId) ?? null) : null;
+  const standing = team ? standings.find((s) => s.teamId === team.id) : undefined;
   const teamTotal = useMemo(
-    () => events.reduce((sum, e) => (e.teamId === myTeam.id ? sum + e.points : sum), config.startingScore),
-    [events, myTeam.id, config.startingScore],
+    () => (team ? events.reduce((sum, e) => (e.teamId === team.id ? sum + e.points : sum), config.startingScore) : 0),
+    [events, team, config.startingScore],
   );
+
+  const pickItems = useMemo<TeamPickItem[]>(() => {
+    const real = events.filter((e) => !e.demo);
+    return config.teams
+      .filter((t) => t.active)
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .map((t) => {
+        const s = standings.find((x) => x.teamId === t.id);
+        return { team: t, total: s?.total ?? config.startingScore, rank: s?.rank ?? null, turns: turnsCompleted(real, t.id) };
+      });
+  }, [config.teams, config.startingScore, events, standings]);
 
   const deck = useRef<DeckHandle>(null);
   const [dragDir, setDragDir] = useState<SwipeDir | null>(null);
@@ -102,33 +118,38 @@ export function PlayScreen() {
     return () => window.clearTimeout(t);
   }, [burst]);
 
-  // Keyboard: ← skip, → answer, ↑ priority, Z/Backspace undo, A–D/1–4 answers, Space pause.
+  // Keyboard: 1–9 pick team, ← skip, → answer, ↑ priority, Z/Backspace undo, A–D/1–4 answers, Space pause.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isEditable(e.target)) return;
       const g = useGame.getState();
       const p = g.turn.phase;
       const k = e.key.toLowerCase();
-      if (p === 'preview') {
+      if (p === 'intro' && !g.turn.teamId) {
+        const t = g.config.teams.find((x) => x.active && x.short.toLowerCase() === k);
+        if (!t) return;
+        g.selectTeam(t.id);
+      } else if (p === 'preview') {
         if (k === 'arrowleft') deck.current?.fling('left');
         else if (k === 'arrowright') deck.current?.fling('right');
         else if (k === 'arrowup') deck.current?.fling('up');
         else if (k === 'z' || k === 'backspace') onUndo();
         else if (k !== ' ') return;
       } else if (p === 'question') {
-        const cq = currentQuestion(g);
-        if (!cq) return;
         const order = g.turn.optionOrder;
         const idx = /^[1-9]$/.test(k) ? Number(k) - 1 : /^[a-h]$/.test(k) ? k.charCodeAt(0) - 97 : -1;
         if (idx >= 0 && idx < order.length) onAnswer(order[idx]);
         else if (k !== ' ') return;
-      } else if (p === 'intro' && (k === 'enter' || k === ' ')) {
-        if (document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A') return;
-        g.startCountdown();
+      } else if (p === 'intro') {
+        if (k === 'escape') g.clearTeam();
+        else if (k === 'enter' || k === ' ') {
+          if (document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A') return;
+          g.startCountdown();
+        } else return;
       } else if (!((p === 'paused' || p === 'feedback') && k === ' ')) {
         return;
       }
-      if (k === ' ') {
+      if (k === ' ' && p !== 'intro') {
         if (document.activeElement?.tagName === 'BUTTON') return;
         if (isActivePhase(p)) g.pause();
         else if (p === 'paused') g.resume();
@@ -139,24 +160,61 @@ export function PlayScreen() {
     return () => window.removeEventListener('keydown', onKey);
   }, [onUndo, onAnswer]);
 
-  const inTurn = phase !== 'intro' && phase !== 'summary';
   const available = countAvailable(questions, usedQuestionIds);
   const showQuestion = (phase === 'question' || phase === 'feedback' || (phase === 'paused' && turn.resumePhase !== 'preview')) && q;
 
+  // Step 1: host picks the team.
+  if (!team) {
+    return (
+      <div className="flex min-h-[calc(100dvh-92px-env(safe-area-inset-bottom))] items-center lg:min-h-[calc(100dvh-84px)]">
+        <TeamPicker items={pickItems} onPick={(id) => actions.selectTeam(id)} onReset={() => actions.resetScores()} />
+      </div>
+    );
+  }
+
+  // Step 2: intro / step 4: summary.
+  if (phase === 'intro' || phase === 'summary') {
+    return (
+      <div className="flex min-h-[calc(100dvh-92px-env(safe-area-inset-bottom))] items-center overflow-y-auto lg:min-h-[calc(100dvh-84px)]">
+        {phase === 'intro' ? (
+          <TurnIntro
+            team={team}
+            config={config}
+            available={available}
+            memberId={turn.memberId}
+            onReady={() => actions.startCountdown()}
+            onReuseBank={() => actions.reuseQuestionBank()}
+            onChangeTeam={() => actions.clearTeam()}
+            onPickMember={(id) => actions.setRepresentative(id)}
+          />
+        ) : (
+          <TurnSummary
+            turn={turn}
+            teamName={team.name}
+            rank={standing?.rank ?? null}
+            questions={questions}
+            onNext={() => actions.newTurn()}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // Step 3: the turn itself, in focus mode (no app navigation).
   return (
-    <div className="mx-auto flex h-[calc(100dvh-92px-env(safe-area-inset-bottom))] w-full max-w-[1280px] flex-col lg:h-[calc(100dvh-84px)] lg:grid lg:grid-cols-[260px_minmax(0,1fr)_280px] lg:gap-6 lg:px-6 lg:py-6 short:h-[calc(100dvh-8px)]">
+    <div className="mx-auto flex h-dvh w-full max-w-[1600px] flex-col lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-5 lg:px-5 lg:py-4">
       {/* Laptop status column */}
       <aside className="hidden lg:flex lg:flex-col lg:gap-4" aria-label="Trạng thái lượt chơi">
-        <div className="glass flex flex-col items-center gap-3 rounded-panel p-5">
-          {inTurn ? <TimerRing /> : <TimerPlaceholder seconds={config.turn.durationMs / 1000} />}
-          <div className="flex items-center gap-2">
-            <TeamAvatar team={myTeam} size={32} />
-            <span className="font-bold">{myTeam.name}</span>
+        <div className="glass flex flex-col items-center gap-3 rounded-panel p-4">
+          <TimerRing size={176} />
+          <div className="flex min-w-0 items-center gap-2">
+            <TeamAvatar team={team} size={36} />
+            <span className="truncate font-display text-lg font-extrabold">{team.name}</span>
           </div>
         </div>
-        <div className="glass rounded-panel p-5">
+        <div className="glass rounded-panel p-4">
           <p className="text-xs font-semibold text-muted uppercase">Điểm lượt này</p>
-          <p className="mt-1 text-4xl font-extrabold">
+          <p className="mt-1 font-display-num text-5xl font-extrabold">
             <CountUp value={turn.stats.points} />
           </p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
@@ -168,15 +226,14 @@ export function PlayScreen() {
         <ShortcutHints />
       </aside>
 
-      {/* Main column */}
       <section className="relative flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Khu vực chơi">
-        <header className="flex items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2 lg:px-0 lg:pt-0">
+        <header className="flex items-center gap-3 px-3 pt-[max(8px,env(safe-area-inset-top))] pb-2 lg:px-0 lg:pt-0">
           <div className="flex min-w-0 items-center gap-2">
-            <TeamAvatar team={myTeam} size={36} />
+            <TeamAvatar team={team} size={38} />
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-bold">{myTeam.name}</p>
+              <p className="truncate font-display text-base font-extrabold">{team.name}</p>
               <p className="text-xs text-muted">
-                Hạng <span className="num font-semibold text-fg">{myStanding?.rank ?? '–'}</span>
+                Hạng <span className="num font-semibold text-fg">{standing?.rank ?? '–'}</span>
               </p>
             </div>
           </div>
@@ -200,133 +257,79 @@ export function PlayScreen() {
                 </motion.span>
               ) : null}
             </AnimatePresence>
-            {inTurn ? (
-              <>
-                <div className="glass flex min-h-11 min-w-14 items-center justify-center rounded-full px-3 lg:hidden">
-                  <TimerText className="text-lg" />
-                  <span className="ml-0.5 text-xs text-muted">s</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => (phase === 'paused' ? actions.resume() : actions.pause())}
-                  disabled={phase === 'countdown'}
-                  aria-label={phase === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
-                  aria-keyshortcuts="Space"
-                  className="glass grid size-11 place-items-center rounded-full text-muted transition-colors duration-150 hover:text-fg"
-                >
-                  <Icon name={phase === 'paused' ? 'play' : 'pause'} size={18} />
-                </button>
-              </>
-            ) : (
-              <ThemeToggle className="lg:hidden" />
-            )}
+            <div className="glass flex min-h-11 min-w-16 items-center justify-center rounded-full px-3 lg:hidden">
+              <TimerText className="text-xl" />
+              <span className="ml-0.5 text-xs text-muted">s</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => (phase === 'paused' ? actions.resume() : actions.pause())}
+              disabled={phase === 'countdown'}
+              aria-label={phase === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
+              aria-keyshortcuts="Space"
+              className="glass grid size-11 place-items-center rounded-full text-fg transition-transform duration-150 active:scale-92"
+            >
+              <Icon name={phase === 'paused' ? 'play' : 'pause'} size={18} />
+            </button>
           </div>
         </header>
 
-        {inTurn ? (
-          <div className="px-4 pb-1 lg:px-0">
-            <TimerBar />
-          </div>
-        ) : null}
+        <div className="px-3 pb-1 lg:px-0">
+          <TimerBar />
+        </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {phase === 'intro' ? (
-            <div className="flex min-h-0 flex-1 items-center overflow-y-auto">
-              <TurnIntro
-                team={myTeam}
-                config={config}
-                available={available}
-                onReady={() => actions.startCountdown()}
-                onReuseBank={() => actions.reuseQuestionBank()}
-              />
-            </div>
-          ) : phase === 'summary' ? (
-            <div className="flex min-h-0 flex-1 items-start overflow-y-auto">
-              <TurnSummary turn={turn} rank={myStanding?.rank ?? null} questions={questions} onReplay={() => actions.newTurn()} />
-            </div>
-          ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-3 pb-3 short:grid short:grid-cols-[auto_minmax(0,1fr)_auto] short:items-center short:gap-4 short:px-3">
-              <div className="relative min-h-0 flex-1 px-3 pt-2 short:col-start-2 short:row-start-1 short:h-full short:pt-0">
-                {showQuestion ? (
-                  <div className="grid h-full place-items-center">
-                    <QuestionView
-                      key={q.id}
-                      question={q}
-                      optionOrder={turn.optionOrder}
-                      config={config}
-                      priority={turn.priority}
-                      feedback={turn.feedback}
-                      locked={phase !== 'question'}
-                      onAnswer={onAnswer}
-                    />
-                  </div>
-                ) : (
-                  <SwipeDeck
-                    ref={deck}
-                    cards={stack}
+          <div className="flex min-h-0 flex-1 flex-col gap-2 pb-[max(8px,env(safe-area-inset-bottom))] short:grid short:grid-cols-[auto_minmax(0,1fr)_auto] short:items-center short:gap-3 short:px-3 lg:grid lg:grid-cols-[1fr_minmax(0,640px)_1fr] lg:items-center lg:gap-8 lg:pb-0">
+            <div className="relative min-h-0 flex-1 px-2 pt-1 short:col-start-2 short:row-start-1 short:h-full short:pt-0 lg:col-start-2 lg:row-start-1 lg:h-full lg:pt-2">
+              {showQuestion ? (
+                <div className="grid h-full place-items-center">
+                  <QuestionView
+                    key={q.id}
+                    question={q}
+                    optionOrder={turn.optionOrder}
                     config={config}
-                    interactive={canSwipe}
-                    allowUp={canPriority}
-                    enterFrom={enterFrom}
-                    onCommit={onCommit}
-                    onDragDir={setDragDir}
+                    priority={turn.priority}
+                    feedback={turn.feedback}
+                    locked={phase !== 'question'}
+                    onAnswer={onAnswer}
                   />
-                )}
-                <FeedbackBanner />
-                {phase === 'paused' ? <PausedOverlay onResume={() => actions.resume()} /> : null}
-              </div>
-              {!showQuestion ? (
-                <ActionBar
-                  disabled={!canSwipe}
-                  activeDir={dragDir}
-                  labels={config.labels}
-                  undoLeft={undoLeft}
-                  priorityLeft={priorityLeft}
-                  canUndo={canUndo}
-                  canPriority={canPriority}
-                  onSkip={() => deck.current?.fling('left')}
-                  onAccept={() => deck.current?.fling('right')}
-                  onPriority={() => deck.current?.fling('up')}
-                  onUndo={onUndo}
+                </div>
+              ) : (
+                <SwipeDeck
+                  ref={deck}
+                  cards={stack}
+                  config={config}
+                  interactive={canSwipe}
+                  allowUp={canPriority}
+                  enterFrom={enterFrom}
+                  onCommit={onCommit}
+                  onDragDir={setDragDir}
                 />
-              ) : null}
+              )}
+              <FeedbackBanner />
+              {phase === 'paused' ? <PausedOverlay onResume={() => actions.resume()} /> : null}
             </div>
-          )}
+            {!showQuestion ? (
+              <ActionBar
+                disabled={!canSwipe}
+                activeDir={dragDir}
+                labels={config.labels}
+                undoLeft={undoLeft}
+                priorityLeft={priorityLeft}
+                canUndo={canUndo}
+                canPriority={canPriority}
+                onSkip={() => deck.current?.fling('left')}
+                onAccept={() => deck.current?.fling('right')}
+                onPriority={() => deck.current?.fling('up')}
+                onUndo={onUndo}
+              />
+            ) : null}
+          </div>
         </div>
         {phase === 'countdown' ? (
           <Countdown steps={config.turn.introCountdownSteps} stepMs={config.turn.introStepMs} onDone={beginTurn} />
         ) : null}
       </section>
-
-      {/* Laptop live leaderboard */}
-      <aside className="hidden lg:flex lg:min-h-0 lg:flex-col" aria-label="Bảng xếp hạng trực tiếp">
-        <div className="glass flex min-h-0 flex-col rounded-panel p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-bold">Xếp hạng</h2>
-            <a href={routeHref('leaderboard')} className="text-xs font-semibold text-accent-ink hover:underline">
-              Xem tất cả
-            </a>
-          </div>
-          <ol className="flex flex-col gap-1.5 overflow-y-auto">
-            {standings.map((s) => {
-              const me = s.teamId === myTeam.id;
-              return (
-                <motion.li
-                  layout
-                  key={s.teamId}
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className={`flex items-center gap-2.5 rounded-2xl px-2.5 py-2 ${me ? 'bg-accent/15 ring-1 ring-accent/50' : ''}`}
-                >
-                  <span className="num w-5 text-center text-sm font-bold text-muted">{s.rank}</span>
-                  <TeamAvatar team={s.team} size={28} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{s.team.name}</span>
-                  <CountUp value={s.total} className="text-sm font-bold" />
-                </motion.li>
-              );
-            })}
-          </ol>
-        </div>
-      </aside>
     </div>
   );
 }
@@ -344,14 +347,6 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: stri
   );
 }
 
-function TimerPlaceholder({ seconds }: { seconds: number }) {
-  return (
-    <div className="grid size-[168px] place-items-center rounded-full border-[10px] border-surface-2">
-      <span className="num text-5xl font-extrabold text-muted">{seconds}</span>
-    </div>
-  );
-}
-
 function FeedbackBanner() {
   const fb = useGame((s) => (s.turn.phase === 'feedback' ? s.turn.feedback : null));
   return (
@@ -364,10 +359,10 @@ function FeedbackBanner() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-          className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center"
+          className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center"
         >
           <span
-            className={`rounded-full px-5 py-2 text-lg font-extrabold tracking-wide text-[#1d1433] shadow-lift ${fb.correct ? 'bg-like' : 'bg-nope'}`}
+            className={`sticker rounded-full px-6 py-2 font-meme text-2xl tracking-wide text-[#1d1433] uppercase ${fb.correct ? 'bg-like' : 'bg-nope'}`}
           >
             {fb.message || (fb.correct ? 'Đúng' : 'Sai')}
             {fb.total !== 0 ? <span className="num ml-2">{fb.total > 0 ? `+${fb.total}` : fb.total}</span> : null}
@@ -384,16 +379,16 @@ function ShortcutHints() {
     ['→', 'Trả lời'],
     ['↑', 'Ưu tiên'],
     ['Z', 'Hoàn tác'],
-    ['A–D', 'Chọn đáp án'],
+    ['A–D', 'Đáp án'],
     ['Space', 'Tạm dừng'],
   ];
   return (
-    <div className="hidden rounded-panel px-5 py-2 text-xs text-muted opacity-70 mouse:block">
+    <div className="hidden px-1 text-xs text-muted mouse:block">
       <p className="mb-2 font-semibold">Phím tắt</p>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+      <ul className="grid grid-cols-1 gap-y-1.5">
         {rows.map(([k, label]) => (
           <li key={k} className="flex items-center gap-2">
-            <kbd className="num min-w-7 rounded-md border border-line bg-surface px-1.5 py-0.5 text-center font-sans text-[11px] font-semibold text-fg">
+            <kbd className="num min-w-12 rounded-md border-2 border-ink bg-surface px-1.5 py-0.5 text-center font-sans text-[11px] font-bold text-fg">
               {k}
             </kbd>
             {label}

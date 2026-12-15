@@ -40,11 +40,10 @@ const members: Member[] = [];
 let nameCursor = 0;
 teams.forEach((team, i) => {
   for (let k = 0; k < TEAM_SIZES[i]; k++) {
-    const isMe = team.id === 'team-5' && k === 0;
     members.push({
-      id: isMe ? 'm-me' : `m-${team.short}-${k}`,
+      id: `m-${team.short}-${k}`,
       teamId: team.id,
-      name: isMe ? 'Minh Anh' : MEMBER_NAMES[nameCursor++ % MEMBER_NAMES.length],
+      name: MEMBER_NAMES[nameCursor++ % MEMBER_NAMES.length],
     });
   }
 });
@@ -87,7 +86,7 @@ export const defaultConfig: GameConfig = {
     tieBreakerLabel: 'Bằng điểm: nhóm đạt mức điểm đó sớm hơn xếp trên.',
     rankChangeWindowMs: 60 * 60 * 1000,
   },
-  leaderboard: { pollMs: 7_000, simulateOtherTeams: true },
+  leaderboard: { pollMs: 7_000, simulateOtherTeams: false, seedDemoHistory: false },
   mascot: { happy: 'blep', excited: 'yawn', confused: 'grumpy', sleepy: 'sleepy', panic: 'stare' },
   labels: {
     skip: 'Bỏ qua',
@@ -123,5 +122,5 @@ export const defaultConfig: GameConfig = {
   ],
   teams,
   members,
-  session: { myTeamId: 'team-5', myMemberId: 'm-me', representative: 'Minh Anh' },
+  host: { teamMemberLabel: 'Cả nhóm' },
 };

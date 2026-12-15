@@ -1,4 +1,4 @@
-import type { GameConfig, ScoreEvent } from '../types';
+﻿import type { GameConfig, ScoreEvent } from '../types';
 import { createRng, pick } from '../engine/random';
 import { DAY_MS, startOfDay } from '../engine/stats';
 
@@ -44,8 +44,8 @@ export function generateDemoHistory(config: GameConfig, now: number, seed = 2024
 }
 
 /** One polling tick of simulated activity from other teams (demo mode only). */
-export function simulateLiveEvents(config: GameConfig, now: number, rng: () => number): ScoreEvent[] {
-  const others = config.teams.filter((t) => t.active && t.id !== config.session.myTeamId);
+export function simulateLiveEvents(config: GameConfig, now: number, rng: () => number, excludeTeamId?: string): ScoreEvent[] {
+  const others = config.teams.filter((t) => t.active && t.id !== excludeTeamId);
   if (others.length === 0 || rng() < 0.4) return [];
   const count = rng() < 0.7 ? 1 : 2;
   const out: ScoreEvent[] = [];

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { defaultConfig } from '../config/preset';
 import { sampleQuestions } from '../data/questions';
@@ -27,6 +27,10 @@ export interface TurnStats {
 
 export interface TurnState {
   id: Id;
+  /** Team the host is playing for. Null until a team is picked. */
+  teamId: Id | null;
+  /** Optional representative; null means the team as a whole. */
+  memberId: Id | null;
   phase: TurnPhase;
   resumePhase: TurnPhase | null;
   clock: TurnClock;
@@ -51,7 +55,15 @@ interface GameState {
   usedQuestionIds: Id[];
   turnSeq: number;
   demoSeeded: boolean;
+  /** Team highlighted on the leaderboard and shown on the team screen (last picked). */
+  focusTeamId: Id;
   turn: TurnState;
+
+  selectTeam: (teamId: Id) => boolean;
+  clearTeam: () => void;
+  setRepresentative: (memberId: Id | null) => void;
+  focusTeam: (teamId: Id) => void;
+  resetScores: () => void;
 
   ensureDemoData: (now?: number) => void;
   startCountdown: () => boolean;
@@ -75,6 +87,8 @@ const emptyStats: TurnStats = { correct: 0, incorrect: 0, skipped: 0, points: 0 
 function freshTurn(seq: number): TurnState {
   return {
     id: `turn-${Date.now().toString(36)}-${seq}`,
+    teamId: null,
+    memberId: null,
     phase: 'intro',
     resumePhase: null,
     clock: idleClock,
@@ -115,12 +129,13 @@ export const useGame = create<GameState>()(
       };
 
       const record = (e: Omit<ScoreEvent, 'id' | 'teamId' | 'memberId' | 'turnId'>, now: number) => {
-        const { config, turn } = get();
+        const { turn } = get();
+        if (!turn.teamId) return;
         const event: ScoreEvent = {
           ...e,
           id: eventId(now),
-          teamId: config.session.myTeamId,
-          memberId: config.session.myMemberId,
+          teamId: turn.teamId,
+          memberId: turn.memberId ?? teamMemberId(turn.teamId),
           turnId: turn.id,
         };
         set((s) => ({ events: [...s.events, event] }));
@@ -133,16 +148,49 @@ export const useGame = create<GameState>()(
         usedQuestionIds: [],
         turnSeq: 0,
         demoSeeded: false,
+        focusTeamId: defaultConfig.teams[0]?.id ?? '',
         turn: freshTurn(0),
 
+        selectTeam: (teamId) => {
+          const { turn, config } = get();
+          if (turn.phase !== 'intro') return false;
+          if (!config.teams.some((t) => t.id === teamId && t.active)) return false;
+          set({ focusTeamId: teamId, turn: { ...turn, teamId, memberId: null } });
+          return true;
+        },
+
+        clearTeam: () => {
+          const { turn } = get();
+          if (turn.phase !== 'intro') return;
+          set({ turn: { ...turn, teamId: null, memberId: null } });
+        },
+
+        setRepresentative: (memberId) => {
+          const { turn, config } = get();
+          if (turn.phase !== 'intro' || !turn.teamId) return;
+          if (memberId && !config.members.some((m) => m.id === memberId && m.teamId === turn.teamId)) return;
+          set({ turn: { ...turn, memberId } });
+        },
+
+        focusTeam: (teamId) => {
+          if (get().config.teams.some((t) => t.id === teamId)) set({ focusTeamId: teamId });
+        },
+
+        resetScores: () => {
+          const { turn } = get();
+          if (turn.phase !== 'intro' && turn.phase !== 'summary') return;
+          set((s) => ({ events: [], usedQuestionIds: [], turnSeq: s.turnSeq + 1, turn: freshTurn(s.turnSeq + 1) }));
+        },
+
         ensureDemoData: (now = Date.now()) => {
-          if (get().demoSeeded) return;
+          if (get().demoSeeded || !get().config.leaderboard.seedDemoHistory) return;
           const history = generateDemoHistory(get().config, now);
           set((s) => ({ demoSeeded: true, events: [...history, ...s.events].sort((a, b) => a.at - b.at) }));
         },
 
         startCountdown: () => {
-          const { questions, usedQuestionIds, config, turnSeq } = get();
+          const { questions, usedQuestionIds, config, turnSeq, turn } = get();
+          if (!turn.teamId) return false;
           if (countAvailable(questions, usedQuestionIds) === 0) return false;
           const deckIds = buildDeck(questions, { seed: config.deck.seed + turnSeq, excludeIds: usedQuestionIds });
           return go('countdown', { deckIds, cursor: 0 });
@@ -299,7 +347,7 @@ export const useGame = create<GameState>()(
         simulateLive: (now = Date.now()) => {
           const { config } = get();
           if (!config.leaderboard.simulateOtherTeams) return;
-          const live = simulateLiveEvents(config, now, liveRng);
+          const live = simulateLiveEvents(config, now, liveRng, get().turn.teamId ?? undefined);
           if (live.length) set((s) => ({ events: [...s.events, ...live] }));
         },
 
@@ -317,13 +365,27 @@ export const useGame = create<GameState>()(
     },
     {
       name: 'quet60:game:v1',
-      version: 1,
+      version: 2,
+      // v2 (host mode): drop demo history and any turn that has no team attached.
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<GameState>;
+        if (version < 2) {
+          return {
+            ...s,
+            events: (s.events ?? []).filter((e) => !e.demo),
+            demoSeeded: false,
+            turn: freshTurn((s.turnSeq ?? 0) + 1),
+          } as GameState;
+        }
+        return s as GameState;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         events: s.events,
         usedQuestionIds: s.usedQuestionIds,
         turnSeq: s.turnSeq,
         demoSeeded: s.demoSeeded,
+        focusTeamId: s.focusTeamId,
         turn: s.turn,
         questions: s.questions,
       }),
@@ -331,6 +393,11 @@ export const useGame = create<GameState>()(
     },
   ),
 );
+
+/** Ledger id for points scored by the team without a named representative. */
+export function teamMemberId(teamId: Id): Id {
+  return `team:${teamId}`;
+}
 
 export function currentQuestion(s: Pick<GameState, 'questions' | 'turn'>): Question | null {
   const id = s.turn.deckIds[s.turn.cursor];

@@ -25,7 +25,7 @@ const timeFmt = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-d
 export function LeaderboardScreen({ period }: { period: Period }) {
   const feed = useLeaderboard(period);
   const config = useGame((s) => s.config);
-  const myTeamId = config.session.myTeamId;
+  const myTeamId = useGame((s) => s.focusTeamId);
   const reduce = useReducedMotion();
   const [limit, setLimit] = useState(PAGE);
 
@@ -149,7 +149,7 @@ export function LeaderboardScreen({ period }: { period: Period }) {
           )}
         </div>
 
-        <aside className="hidden lg:block" aria-label="Tóm tắt nhóm của bạn">
+        <aside className="hidden lg:block" aria-label="Tóm tắt nhóm vừa chơi">
           <div className="sticky top-6">{standings && mine ? <MyTeamPanel standings={standings} mine={mine} /> : <Skeleton className="h-72" />}</div>
         </aside>
       </div>
@@ -168,14 +168,14 @@ export function LeaderboardScreen({ period }: { period: Period }) {
               <span className="font-display-num w-7 text-center text-2xl font-extrabold">{mine.rank}</span>
               <TeamAvatar team={mine.team} size={38} />
               <div className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate font-display text-base font-extrabold">{mine.team.name} · Nhóm bạn</span>
+                <span className="block truncate font-display text-base font-extrabold">{mine.team.name} · Vừa chơi</span>
                 <CountUp value={mine.total} className="text-sm font-bold" />
                 <span className="text-sm font-semibold"> điểm</span>
               </div>
               <button
                 type="button"
                 onClick={scrollToMine}
-                aria-label="Cuộn đến nhóm tôi"
+                aria-label="Cuộn đến nhóm vừa chơi"
                 className="btn-cta flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-bold"
               >
                 <Icon name="locate" size={16} />
@@ -281,7 +281,7 @@ function MyTeamPanel({ standings, mine }: { standings: Standing[]; mine: Standin
                 Còn <span className="num font-extrabold text-accent-ink">{gap.needed}</span> điểm để lên hạng {gap.above.rank}
               </>
             ) : (
-              'Nhóm bạn đang dẫn đầu!'
+              ` đang dẫn đầu!`
             )}
           </p>
           <ProgressBar value={gap.progress} />

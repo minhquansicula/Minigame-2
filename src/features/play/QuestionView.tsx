@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react';
+﻿import { motion, useReducedMotion } from 'motion/react';
 import { optionLabel, resolveOptions } from '../../engine/deck';
 import { basePoints } from '../../engine/scoring';
 import type { Feedback } from '../../stores/game';
@@ -28,14 +28,14 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
       initial={reduce ? { opacity: 0 } : { opacity: 0, rotateY: -14, scale: 0.96 }}
       animate={{ opacity: 1, rotateY: 0, scale: 1 }}
       transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-      className="glass relative mx-auto flex max-h-full w-full max-w-[560px] flex-col overflow-hidden rounded-card shadow-lift"
+      className="sticker relative mx-auto flex max-h-full w-full max-w-[680px] flex-col overflow-hidden rounded-card bg-surface lg:max-w-[1040px]"
       style={{ transformPerspective: 1200 }}
     >
       <div
         className="h-1.5 w-full shrink-0"
         style={{ background: `linear-gradient(90deg, ${category?.gradient[0]}, ${category?.gradient[1]})` }}
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-5 sm:p-7">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-5 sm:p-7 lg:gap-6 lg:p-10">
         <div className="flex flex-wrap items-center gap-2">
           {category ? (
             <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">{category.label}</span>
@@ -48,13 +48,13 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
           </span>
         </div>
         <div>
-          <h2 id="question-title" className="text-sm font-bold tracking-wide text-muted uppercase">
+          <h2 id="question-title" className="text-sm font-bold tracking-wide text-muted uppercase lg:text-lg">
             {question.title}
           </h2>
-          <p className="mt-2 text-xl leading-snug font-bold text-pretty sm:text-2xl">{question.question}</p>
+          <p className="mt-2 font-display text-2xl leading-snug font-extrabold text-pretty sm:text-3xl lg:text-[44px] lg:leading-[1.15]">{question.question}</p>
         </div>
 
-        <div className={`grid gap-2.5 ${isTf ? 'grid-cols-2' : 'grid-cols-1'}`} role="group" aria-label="Các phương án trả lời">
+        <div className={`grid gap-2.5 lg:gap-4 ${isTf ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-2'}`} role="group" aria-label="Các phương án trả lời">
           {options.map((o, i) => {
             const chosen = feedback?.selectedIds.includes(o.id) ?? false;
             const isCorrect = feedback?.correctIds.includes(o.id) ?? false;
@@ -78,13 +78,13 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
                 whileTap={locked || feedback ? undefined : { scale: 0.97 }}
                 animate={state === 'wrong' && !reduce ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
                 transition={{ duration: 0.36 }}
-                className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition-[background-color,border-color,opacity] duration-150 disabled:cursor-default ${tone} ${
-                  isTf ? 'justify-center text-lg font-extrabold' : ''
+                className={`flex min-h-16 items-center gap-3 rounded-2xl border-[2.5px] px-4 py-3 text-left text-lg font-semibold lg:min-h-24 lg:gap-4 lg:px-6 lg:text-2xl transition-[background-color,border-color,opacity] duration-150 disabled:cursor-default ${tone} ${
+                  isTf ? 'justify-center text-2xl font-extrabold lg:text-4xl' : ''
                 }`}
               >
                 {!isTf ? (
                   <span
-                    className={`num grid size-8 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${
+                    className={`num grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink text-base font-extrabold lg:size-12 lg:text-xl ${
                       state === 'correct' ? 'bg-like text-[#1d1433]' : state === 'wrong' ? 'bg-nope text-[#1d1433]' : 'bg-surface-2'
                     }`}
                   >
@@ -103,7 +103,7 @@ export function QuestionView({ question, optionOrder, config, priority, feedback
           <motion.p
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted"
+            className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted lg:text-lg"
           >
             {question.explanation}
           </motion.p>

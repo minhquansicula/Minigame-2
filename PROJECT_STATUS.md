@@ -1,4 +1,4 @@
-# Trạng thái dự án
+﻿# Trạng thái dự án
 
 ## Đã có (vòng 1: giao diện 3 màn + engine lõi)
 
@@ -13,8 +13,9 @@
 
 - "Ưu tiên" (vuốt lên) = nhận câu hỏi với điểm ×2, tối đa 2 lần/lượt.
 - "Hoàn tác" chỉ áp dụng cho thẻ vừa bỏ qua, tối đa 2 lần/lượt; câu đã trả lời không hoàn tác được.
-- Nhóm của tôi lấy từ `config.session` (thay cho tài khoản đăng nhập); mặc định Nhóm 5.
-- Dữ liệu 30 ngày và hoạt động của nhóm khác là dữ liệu demo (`demo: true`).
+- Chế độ quản trò: một người thao tác cho mọi nhóm trên cùng máy. Mỗi lượt bắt đầu bằng màn chọn nhóm (phím 1–9), có thể chọn đại diện hoặc để "Cả nhóm". Hết lượt quay lại màn chọn nhóm.
+- Trong lúc chơi, thanh điều hướng ẩn đi để thẻ chiếm toàn màn hình (focus mode); tạm dừng hoặc hết lượt thì hiện lại.
+- Không còn dữ liệu demo hay điểm giả của nhóm khác (`seedDemoHistory` / `simulateOtherTeams` = false). "Bắt đầu ván mới" xoá điểm, có xác nhận.
 
 ## Chưa làm (theo docs/requirements.md)
 
